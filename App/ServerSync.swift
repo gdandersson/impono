@@ -65,23 +65,6 @@ struct ServerProfile: Codable, Sendable {
         }
     }
 
-    func configure(key: Data, joining: Bool) async throws -> Folder {
-        // Confirm that both secrets can be saved before creating a remote history.
-        guard key.count == 32 else { throw StorageError.wrongKey }
-        let id = "Server-" + UUID().uuidString
-        try Keys.save(JSONEncoder().encode(self), as: id)
-        do {
-            try Keys.save(key, as: "Sync")
-            try await prepare(key: key, joining: joining)
-            let folder = Folder(provider: service, name: "\(host):\(port) · \(path)", credential: id)
-            UserDefaults.standard.set(try JSONEncoder().encode(folder), forKey: "folder")
-            return folder
-        } catch {
-            try? Keys.forget(id)
-            throw error
-        }
-    }
-
     private static func temporaryDirectory() throws -> URL {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: false,

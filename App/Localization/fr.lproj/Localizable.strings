@@ -105,6 +105,7 @@
 "setup" = "Configuration";
 "create" = "Nouvel historique";
 "join" = "Rejoindre un historique";
+"reuseKey" = "Utiliser la clé de synchronisation enregistrée dans le trousseau";
 "enterKey" = "Clé de l’autre appareil";
 "syncInfo" = "Tout l’historique, images et noms des apps compris, est partagé sous forme de fichiers chiffrés. Les suppressions et la durée de conservation la plus courte s’appliquent à tous les appareils connectés.";
 "choose" = "Choisir un dossier et activer la synchronisation…";

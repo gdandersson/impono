@@ -105,6 +105,7 @@
 "setup" = "Configurazione";
 "create" = "Nuova cronologia";
 "join" = "Usa esistente";
+"reuseKey" = "Usa la chiave di sincronizzazione salvata nel Portachiavi";
 "enterKey" = "Chiave dell’altro dispositivo";
 "syncInfo" = "L’intera cronologia, incluse immagini e nomi delle app, viene condivisa in file cifrati. Eliminazioni e periodo di conservazione più breve valgono per tutti i dispositivi collegati.";
 "choose" = "Scegli cartella e attiva sincronizzazione…";

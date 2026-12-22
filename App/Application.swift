@@ -94,7 +94,12 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
             self?.resetIdle()
             return event
         }
-        if model.consent { model.start() } else { onboard() }
+        if model.consent {
+            model.start()
+            if CommandLine.arguments.contains("--recover-sftp") {
+                showPreferences(recoverSFTP: true)
+            }
+        } else { onboard() }
     }
 
     private func resetIdle() {
@@ -383,11 +388,16 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     @objc func preferences() {
+        showPreferences(recoverSFTP: false)
+    }
+
+    private func showPreferences(recoverSFTP: Bool) {
         dismiss(relock: false)
         model.unlock { [weak self] in
             guard let self else { return }
             if let settings { show(settings); return }
-            let window = NSWindow(contentViewController: NSHostingController(rootView: Preferences(model: model)))
+            let view = Preferences(model: model, tab: recoverSFTP ? .sync : .general, recoverSFTP: recoverSFTP)
+            let window = NSWindow(contentViewController: NSHostingController(rootView: view))
             window.styleMask = [.titled, .closable]
             window.title = "Impono · " + tr(.settings)
             settings = window

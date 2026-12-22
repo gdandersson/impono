@@ -105,6 +105,7 @@
 "setup" = "Indstilling";
 "create" = "Ny historik";
 "join" = "Brug eksisterende";
+"reuseKey" = "Brug den gemte synkroniseringsnøgle fra Nøglering";
 "enterKey" = "Nøgle fra den anden enhed";
 "syncInfo" = "Hele historikken med billeder og appnavne deles som krypterede arkiver. Sletninger og korteste opbevaringstid gælder alle tilsluttede enheder.";
 "choose" = "Vælg mappe og slå synkronisering til…";

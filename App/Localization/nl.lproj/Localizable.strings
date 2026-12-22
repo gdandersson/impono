@@ -105,6 +105,7 @@
 "setup" = "Configuratie";
 "create" = "Nieuwe geschiedenis";
 "join" = "Gebruik bestaande";
+"reuseKey" = "Bewaarde synchronisatiesleutel uit Sleutelhanger gebruiken";
 "enterKey" = "Sleutel van het andere apparaat";
 "syncInfo" = "De hele geschiedenis met afbeeldingen en appnamen wordt versleuteld gedeeld. Verwijderingen en de kortste bewaartermijn gelden voor alle verbonden apparaten.";
 "choose" = "Kies map en schakel synchronisatie in…";

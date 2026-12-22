@@ -105,6 +105,7 @@
 "setup" = "Konfiguracja";
 "create" = "Nowa historia";
 "join" = "Użyj istniejącej";
+"reuseKey" = "Użyj klucza synchronizacji zapisanego w pęku kluczy";
 "enterKey" = "Klucz z drugiego urządzenia";
 "syncInfo" = "Cała historia z obrazami i nazwami aplikacji jest udostępniana w zaszyfrowanych plikach. Usuwanie i najkrótszy okres przechowywania dotyczą wszystkich połączonych urządzeń.";
 "choose" = "Wybierz folder i włącz synchronizację…";

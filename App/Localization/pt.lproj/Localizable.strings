@@ -105,6 +105,7 @@
 "setup" = "Configuração";
 "create" = "Novo histórico";
 "join" = "Usar existente";
+"reuseKey" = "Usar a chave de sincronização salva nas Chaves";
 "enterKey" = "Chave do outro dispositivo";
 "syncInfo" = "Todo o histórico, incluindo imagens e nomes de apps, é partilhado em ficheiros cifrados. As eliminações e o prazo de conservação mais curto aplicam-se a todos os dispositivos ligados.";
 "choose" = "Escolher pasta e ativar sincronização…";

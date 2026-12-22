@@ -105,6 +105,7 @@
 "setup" = "Käyttöönotto";
 "create" = "Uusi historia";
 "join" = "Liity olemassa olevaan";
+"reuseKey" = "Käytä Avainnippuun tallennettua synkronointiavainta";
 "enterKey" = "Toisen laitteen synkronointiavain";
 "syncInfo" = "Koko historia kuvineen ja appien nimineen jaetaan salattuina tiedostoina. Poistot ja lyhin säilytysaika koskevat kaikkia yhdistettyjä laitteita.";
 "choose" = "Valitse kansio ja ota synkronointi käyttöön…";

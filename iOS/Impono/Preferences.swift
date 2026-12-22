@@ -3,9 +3,8 @@ import UniformTypeIdentifiers
 
 struct MobilePreferences: View {
     @ObservedObject var model: MobileModel
-    @State private var key = ""
+    @State private var setup = SyncSetup()
     @State private var service = "iCloud Drive"
-    @State private var joining = false
     @State private var choosing = false
     @State private var clearing = false
     @State private var reveal = false
@@ -76,7 +75,7 @@ struct MobilePreferences: View {
                 Text(model.status).font(.footnote)
                 Button(tr(.syncNow)) { Task { await model.refresh() } }
                 DisclosureGroup(tr(.showKey), isExpanded: $reveal) {
-                    if reveal, let secret = try? Keys.read("Sync") {
+                    if reveal, let secret = try? model.syncStore.savedKey() {
                         Text(secret.base64EncodedString()).font(.system(.caption, design: .monospaced))
                         Text(tr(.joinInfo)).font(.footnote)
                         Button(tr(.copyKey)) {
@@ -91,28 +90,27 @@ struct MobilePreferences: View {
                 Picker(tr(.service), selection: $service) {
                     ForEach(["iCloud Drive", "Google Drive", "OneDrive", tr(.other), "SFTP", "FTP"], id: \.self) { Text($0) }
                 }
-                Picker(tr(.setup), selection: $joining) {
-                    Text(tr(.create)).tag(false)
-                    Text(tr(.join)).tag(true)
-                }
-                if joining {
-                    SecureField(tr(.enterKey), text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
+                SyncSetupFields(setup: $setup).onAppear {
+                    guard !setup.loaded else { return }
+                    do { setup.offer(try model.syncStore.savedKey()) }
+                    catch { model.issue = error.localizedDescription }
                 }
                 if service == "FTP" || service == "SFTP" {
-                    ServerForm(service: service, joining: joining, key: $key) { server, secret in
+                    ServerForm(service: service, setup: setup) { server, secret in
                         Task {
-                            await model.connect(server, key: secret, joining: joining)
-                            if model.folder != nil { key = "" }
+                            await model.connect(server, key: secret, joining: setup.joining)
+                            if model.folder != nil { setup = SyncSetup() }
                         }
                     }.id(service)
                 } else {
                     Text(tr(.folderInfo)).font(.footnote)
-                    Button(tr(.choose)) { choosing = true }.disabled(joining && key.isEmpty)
+                    Button(tr(.choose)) { choosing = true }.disabled(!setup.valid)
                         .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
                             if case let .success(url) = result {
                                 Task {
-                                    await model.connect(url, provider: service, joining: joining, input: key)
-                                    key = ""
+                                    guard let secret = setup.secret() else { return }
+                                    await model.connect(url, provider: service, joining: setup.joining, key: secret)
+                                    if model.folder != nil { setup = SyncSetup() }
                                 }
                             }
                         }

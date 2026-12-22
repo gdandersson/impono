@@ -105,6 +105,7 @@
 "setup" = "Einrichtung";
 "create" = "Neuer Verlauf";
 "join" = "Vorhandenen nutzen";
+"reuseKey" = "Gespeicherten Synchronisierungsschlüssel aus dem Schlüsselbund verwenden";
 "enterKey" = "Schlüssel vom anderen Gerät";
 "syncInfo" = "Der gesamte Verlauf mit Bildern und App-Namen wird verschlüsselt geteilt. Löschungen und die kürzeste Aufbewahrungsfrist gelten für alle verbundenen Geräte.";
 "choose" = "Ordner wählen und Synchronisierung aktivieren…";

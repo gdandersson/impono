@@ -53,6 +53,14 @@ enum Keys {
         guard status == errSecSuccess || status == errSecItemNotFound else { throw StorageError.keychain(status) }
     }
 
+    // A duplicate is a conflict, never permission to replace a retained sync key.
+    static func add(_ data: Data, as name: String) throws {
+        var request = query(name)
+        request[kSecValueData as String] = data
+        let status = SecItemAdd(request as CFDictionary, nil)
+        guard status == errSecSuccess else { throw StorageError.keychain(status) }
+    }
+
     static func save(_ data: Data, as name: String) throws {
         var request = query(name)
         request[kSecValueData as String] = data

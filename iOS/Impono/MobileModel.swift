@@ -10,7 +10,8 @@ final class MobileModel: ObservableObject {
     @Published var status = ""
     @Published var busy = false
     @Published var locked = UserDefaults.standard.bool(forKey: "lock")
-    @Published var folder = UserDefaults.standard.data(forKey: "folder").flatMap { try? JSONDecoder().decode(Folder.self, from: $0) }
+    @Published var folder: Folder?
+    let syncStore = SyncStore()
     @Published var settings = false
     @AppStorage("days") var days = 30
     @AppStorage("lock") var protection = false
@@ -32,6 +33,10 @@ final class MobileModel: ObservableObject {
         self.board = board
         self.count = board.changeCount
         self.store = store
+        if store == nil {
+            do { folder = try syncStore.load().folder }
+            catch { issue = error.localizedDescription }
+        }
     }
 
     func authenticate(enable: Bool? = nil) async {
@@ -79,7 +84,7 @@ final class MobileModel: ObservableObject {
                 apply(try await vault.prune(days))
             }
             guard let folder else { return }
-            guard let key = try Keys.read("Sync") else { throw StorageError.missingKey }
+            guard let key = try syncStore.savedKey() else { throw StorageError.missingKey }
             status = tr(.syncing)
             apply(try await folder.synchronize(vault: vault, key: key, days: days))
             status = tr(.synced, Date().formatted(date: .omitted, time: .standard))
@@ -89,20 +94,15 @@ final class MobileModel: ObservableObject {
         }
     }
 
-    func connect(_ url: URL, provider: String, joining: Bool, input: String) async {
+    func connect(_ url: URL, provider: String, joining: Bool, key: Data) async {
         guard !locked, folder == nil, !busy else { return }
         guard url.startAccessingSecurityScopedResource() else { issue = tr(.folderError); return }
         defer { url.stopAccessingSecurityScopedResource() }
         busy = true
         do {
-            guard let key = joining ? Data(base64Encoded: input.trimmingCharacters(in: .whitespacesAndNewlines)) : Keys.random(),
-                  key.count == 32 else { throw StorageError.wrongKey }
             let config = try Folder(provider: provider, url: url)
-            try await vault.prepare(config, key: key, joining: joining)
-            if !locked {
-                try Keys.save(key, as: "Sync")
-                UserDefaults.standard.set(try JSONEncoder().encode(config), forKey: "folder")
-                folder = config
+            folder = try await syncStore.connect(config, key: key, joining: joining, allowed: { !locked }) {
+                try await vault.prepare(config, key: key, joining: joining)
             }
         } catch { issue = error.localizedDescription }
         busy = false
@@ -112,7 +112,7 @@ final class MobileModel: ObservableObject {
     func connect(_ server: ServerProfile, key: Data, joining: Bool) async {
         guard !locked, folder == nil, !busy else { return }
         busy = true
-        do { folder = try await server.configure(key: key, joining: joining) }
+        do { folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked }) }
         catch { issue = error.localizedDescription }
         busy = false
         if folder != nil { await refresh() }
@@ -120,12 +120,14 @@ final class MobileModel: ObservableObject {
 
     func disconnect() {
         guard !busy else { return }
-        if let credential = folder?.credential {
+        let credential: String?
+        do { credential = try syncStore.disconnect() }
+        catch { issue = error.localizedDescription; return }
+        if let credential {
             do { try Keys.forget(credential) } catch { issue = error.localizedDescription }
         }
         folder = nil
         status = ""
-        UserDefaults.standard.removeObject(forKey: "folder")
     }
 
     func remove(_ ids: Set<UUID>) async {
@@ -197,7 +199,7 @@ final class MobileModel: ObservableObject {
         guard version == board.changeCount, !locked else { return }
         let text = strings.joined(separator: "\n")
         if automatic, image == false, file == false, !text.isEmpty,
-           let key = try? Keys.read("Sync"), text == key.base64EncodedString() { return }
+           let key = try? syncStore.savedKey(), text == key.base64EncodedString() { return }
         let clip = Clip(source: UIDevice.current.model, kind: file ? .file : image ? .image : Kind.classify(text),
                         text: text, items: records)
         do { apply(try await vault.insert(clip)) }

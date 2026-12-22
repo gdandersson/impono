@@ -18,6 +18,7 @@ final class Model: ObservableObject {
     private var syncTask: Task<Void, Never>?
     @Published private(set) var preparing = false
     private var syncKey: Data?
+    let syncStore = SyncStore()
     var stateChanged: () -> Void = {}
     var languageChanged: () -> Void = {}
     @Published var language = AppLanguage.selection {
@@ -70,9 +71,8 @@ final class Model: ObservableObject {
                 try? JSONDecoder().decode(Shortcut.self, from: $0)
             } ?? action.initial
         }
-        if let data = defaults.data(forKey: "folder") {
-            folder = try? JSONDecoder().decode(Folder.self, from: data)
-        }
+        do { folder = try syncStore.load().folder }
+        catch { issue = error.localizedDescription }
     }
 
     func start() {
@@ -85,7 +85,7 @@ final class Model: ObservableObject {
                 version = NSPasteboard.general.changeCount
                 stateChanged()
                 if folder != nil {
-                    syncKey = try Keys.read("Sync")
+                    syncKey = try syncStore.savedKey()
                     sync()
                 }
             } catch { report(error) }
@@ -257,12 +257,10 @@ final class Model: ObservableObject {
             defer { preparing = false }
             do {
                 let config = try Folder(provider: provider, url: url)
-                try await vault.prepare(config, key: key, joining: joining)
-                guard !locked else { return }
-                try Keys.save(key, as: "Sync")
-                defaults.set(try JSONEncoder().encode(config), forKey: "folder")
+                folder = try await syncStore.connect(config, key: key, joining: joining, allowed: { !locked }) {
+                    try await vault.prepare(config, key: key, joining: joining)
+                }
                 syncKey = key
-                folder = config
                 issue = nil
                 sync()
             } catch { report(error) }
@@ -275,7 +273,7 @@ final class Model: ObservableObject {
         Task {
             defer { preparing = false }
             do {
-                folder = try await server.configure(key: key, joining: joining)
+                folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked })
                 syncKey = key
                 issue = nil
                 sync()
@@ -284,12 +282,14 @@ final class Model: ObservableObject {
     }
 
     func disconnect() {
+        let credential: String?
+        do { credential = try syncStore.disconnect() }
+        catch { report(error); return }
         syncTask?.cancel()
         syncTask = nil
-        if let credential = folder?.credential {
+        if let credential {
             do { try Keys.forget(credential) } catch { report(error) }
         }
-        defaults.removeObject(forKey: "folder")
         folder = nil
         syncKey = nil
         syncStatus = ""

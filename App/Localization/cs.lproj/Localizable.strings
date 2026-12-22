@@ -105,6 +105,7 @@
 "setup" = "Nastavení";
 "create" = "Nová historie";
 "join" = "Připojit ke stávající";
+"reuseKey" = "Použít synchronizační klíč uložený v Klíčence";
 "enterKey" = "Klíč z druhého zařízení";
 "syncInfo" = "Celá historie včetně obrázků a názvů aplikací se sdílí v šifrovaných souborech. Mazání i nejkratší doba uchování platí pro všechna připojená zařízení.";
 "choose" = "Vybrat složku a zapnout synchronizaci…";

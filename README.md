@@ -51,6 +51,16 @@ For new interface text, add a case to `Message` in `App/Localizations.swift`, ca
 
 Sync starts off. In **Settings → Sync**, choose a shared folder or [connect directly to an FTP or SFTP server](#ftp-and-sftp). Only one destination is active at a time.
 
+### Recover an existing connection
+
+If sync is off after an update, open **Settings → Sync** on macOS or iOS. Choose the original service and **Join existing**. When **Use saved sync key from Keychain** is on, Impono can verify your history without displaying or copying the key. If the key is unavailable, enter the original sync key from a connected device. Keep it private.
+
+For SFTP, re-enter the host, port, username, password and original parent directory. Impono appends `Impono History` itself. Verify the server fingerprint, then use **Test connection** to check login and directory access. **Enable sync** checks the existing archive with your key before saving the connection and resuming transfers. A failed join leaves the old key intact. If the history cannot be verified, check the path and original key before trying again. **New history** creates a separate archive.
+
+On a fresh Mac launch, `open /Applications/Impono.app --args --recover-sftp` opens the SFTP join form. Never put passwords or keys on the command line.
+
+The Apple apps migrate the legacy `folder` preference on startup. They save the active connection in `Impono/Sync.json` in the app’s private Application Support directory, outside the clipboard archive. On the Mac release this is `~/Library/Containers/app.impono.mac/Data/Library/Application Support/Impono/Sync.json`. The file contains a folder bookmark or a server label and Keychain references. Passwords and sync keys stay in Keychain. Disconnecting clears the active destination and removes the current server credentials while retaining the sync key for recovery.
+
 ### Shared folders
 
 Select a shared folder in iCloud Drive, Google Drive, OneDrive or another file provider. Sign in through the provider and keep the chosen folder available offline. The provider must support folder access and read/write operations on each device. On iOS, choose a provider available through Files.

@@ -21,7 +21,7 @@ final class ServerTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(Folder.self, from: old).credential)
     }
 
-    func testLoopbackServers() async throws {
+    @MainActor func testLoopbackServers() async throws {
         let env = ProcessInfo.processInfo.environment
         guard let phase = env["IMPONO_SERVER_TEST"] else { throw XCTSkip("Use Scripts/check-servers.py") }
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
@@ -73,6 +73,30 @@ final class ServerTests: XCTestCase {
                 }
             } else {
                 try await profile.prepare(key: secret, joining: true)
+                // Simulate an update that lost the old preferences but kept the
+                // sync key. Exercise real remote validation with fake Keychain I/O.
+                let fixture = SyncStoreTests.Fixture()
+                let store = fixture.store
+                var invalid = profile
+                invalid.password = "wrong password"
+                for (server, candidate) in [(invalid, secret), (profile, Keys.random())] {
+                    do {
+                        _ = try await store.connect(server: server, key: candidate, joining: true, allowed: { true })
+                        XCTFail("Recovery accepted invalid credentials or key")
+                    } catch ServerError.connection {} catch StorageError.wrongKey {}
+                    XCTAssertTrue(fixture.writes.isEmpty)
+                    XCTAssertEqual(try store.savedKey(), secret)
+                    XCTAssertNil(try store.load().folder)
+                }
+                let saved = try XCTUnwrap(store.savedKey())
+                let connected = try await store.connect(server: profile, key: saved, joining: true, allowed: { true })
+                let account = try XCTUnwrap(connected.credential)
+                XCTAssertEqual(fixture.writes, [account])
+                XCTAssertEqual(try fixture.store.load().folder?.credential, account)
+                XCTAssertEqual(try fixture.store.savedKey(), secret)
+                let recovered = try JSONDecoder().decode(ServerProfile.self, from: XCTUnwrap(fixture.secrets[account]))
+                XCTAssertEqual(recovered.fingerprint, profile.fingerprint)
+                try await recovered.prepare(key: saved, joining: true)
                 var other = profile
                 other.path = "/Other"
                 try await other.prepare(key: secret, joining: true)

@@ -55,6 +55,7 @@ struct Welcome: View {
 struct Preferences: View {
     @ObservedObject var model: Model
     @State var tab: Message = .general
+    var recoverSFTP = false
     @State private var permission = CGPreflightPostEventAccess()
     @State private var clear = false
     @State private var policy = false
@@ -80,7 +81,7 @@ struct Preferences: View {
                     switch tab {
                     case .general: general
                     case .shortcuts: shortcuts
-                    case .sync: SyncSettings(model: model)
+                    case .sync: SyncSettings(model: model, recoverSFTP: recoverSFTP)
                     default: privacy
                     }
                 }.formStyle(.grouped).id(model.language)
@@ -266,11 +267,17 @@ struct Recorder: NSViewRepresentable {
 
 struct SyncSettings: View {
     @ObservedObject var model: Model
-    @State private var provider = "iCloud Drive"
-    @State private var joining = false
-    @State private var key = ""
+    let recoverSFTP: Bool
+    @State private var provider: String
+    @State private var setup = SyncSetup()
     @State private var reveal = false
     @State private var copied = false
+
+    init(model: Model, recoverSFTP: Bool = false) {
+        self.model = model
+        self.recoverSFTP = recoverSFTP
+        _provider = State(initialValue: recoverSFTP ? "SFTP" : "iCloud Drive")
+    }
 
     var body: some View {
         if let folder = model.folder {
@@ -297,7 +304,7 @@ struct SyncSettings: View {
                 } else {
                     Button(tr(.showKey)) { reveal = true }
                 }
-            }.onAppear { key = "" }
+            }.onAppear { setup = SyncSetup() }
         } else {
             Section(tr(.syncOff)) {
                 Picker(tr(.service), selection: $provider) {
@@ -306,18 +313,19 @@ struct SyncSettings: View {
                 if provider != "FTP" && provider != "SFTP" {
                     Text(tr(.folderInfo)).font(.callout).foregroundStyle(.secondary)
                 }
-                Picker(tr(.setup), selection: $joining) {
-                    Text(tr(.create)).tag(false)
-                    Text(tr(.join)).tag(true)
-                }.pickerStyle(.segmented)
-                if joining { SecureField(tr(.enterKey), text: $key) }
-            }
+                SyncSetupFields(setup: $setup)
+            }.onAppear {
+                guard !setup.loaded else { return }
+                do { setup.offer(try model.syncStore.savedKey()) }
+                catch { model.report(error) }
+                if recoverSFTP { setup.joining = true }
+            }.disabled(model.preparing)
             Section {
                 Text(tr(.syncInfo))
                     .font(.callout).foregroundStyle(.secondary)
                 if provider == "FTP" || provider == "SFTP" {
-                    ServerForm(service: provider, joining: joining, key: $key) { server, secret in
-                        model.configure(server, key: secret, joining: joining)
+                    ServerForm(service: provider, setup: setup) { server, secret in
+                        model.configure(server, key: secret, joining: setup.joining)
                     }.id(provider).disabled(model.preparing)
                     if model.preparing { ProgressView() }
                 } else {
@@ -329,11 +337,11 @@ struct SyncSettings: View {
                         panel.prompt = tr(.enableSync)
                         panel.message = tr(.parent)
                         if panel.runModal() == .OK, let url = panel.url {
-                            let secret = joining ? Data(base64Encoded: key) : Keys.random()
-                            if let secret { model.configure(url, provider: provider, key: secret, joining: joining) }
-                            key = ""
+                            if let secret = setup.secret() {
+                                model.configure(url, provider: provider, key: secret, joining: setup.joining)
+                            }
                         }
-                    }.disabled(model.preparing || (joining && Data(base64Encoded: key)?.count != 32))
+                    }.disabled(model.preparing || !setup.valid)
                 }
             }
         }

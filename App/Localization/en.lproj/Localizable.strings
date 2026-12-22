@@ -105,6 +105,7 @@
 "setup" = "Setup";
 "create" = "New history";
 "join" = "Join existing";
+"reuseKey" = "Use saved sync key from Keychain";
 "enterKey" = "Sync key from the other device";
 "syncInfo" = "Sync shares all saved history, including images and app names, as encrypted files. Deletions and the shortest retention period apply to all connected devices.";
 "choose" = "Choose folder and enable sync…";

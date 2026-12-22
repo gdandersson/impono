@@ -1,5 +1,54 @@
 import SwiftUI
 
+struct SyncSetup {
+    private(set) var loaded = false
+    var joining = false
+    var input = ""
+    var savedKey: Data?
+    var reuse = false
+
+    mutating func offer(_ key: Data?) {
+        loaded = true
+        savedKey = key
+        joining = key != nil
+        reuse = joining
+        input = ""
+    }
+
+    var valid: Bool { loaded && (!joining || secret()?.count == 32) }
+
+    func secret() -> Data? {
+        guard joining else { return Keys.random() }
+        if reuse { return savedKey }
+        return Data(base64Encoded: input.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+}
+
+struct SyncSetupFields: View {
+    @Binding var setup: SyncSetup
+
+    var body: some View {
+        Picker(tr(.setup), selection: $setup.joining) {
+            Text(tr(.create)).tag(false)
+            Text(tr(.join)).tag(true)
+        }
+        #if os(macOS)
+        .pickerStyle(.segmented)
+        #endif
+        if setup.joining {
+            if setup.savedKey != nil {
+                Toggle(tr(.reuseKey), isOn: $setup.reuse)
+            }
+            if !setup.reuse {
+                SecureField(tr(.enterKey), text: $setup.input)
+                    #if os(iOS)
+                    .textInputAutocapitalization(.never).autocorrectionDisabled()
+                    #endif
+            }
+        }
+    }
+}
+
 struct ServerForm: View {
     @State private var server: ServerProfile
     @State private var confirmed = false
@@ -7,16 +56,14 @@ struct ServerForm: View {
     @State private var testing = false
     @State private var connected = false
     @State private var error = ""
-    let joining: Bool
-    @Binding var key: String
+    let setup: SyncSetup
     let connect: (ServerProfile, Data) -> Void
 
     private var canConnect: Bool { server.valid && confirmed && !reading && !testing }
 
-    init(service: String, joining: Bool, key: Binding<String>, connect: @escaping (ServerProfile, Data) -> Void) {
+    init(service: String, setup: SyncSetup, connect: @escaping (ServerProfile, Data) -> Void) {
         _server = State(initialValue: ServerProfile(service: service, port: service == "FTP" ? "21" : "22"))
-        self.joining = joining
-        _key = key
+        self.setup = setup
         self.connect = connect
     }
 
@@ -98,10 +145,8 @@ struct ServerForm: View {
             Text(error).foregroundStyle(.orange)
         }
         Button(tr(.enableSync)) {
-            let input = key.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard let secret = joining ? Data(base64Encoded: input) : Keys.random() else { return }
+            guard let secret = setup.secret() else { return }
             connect(server, secret)
-        }.disabled(!canConnect ||
-                   (joining && Data(base64Encoded: key.trimmingCharacters(in: .whitespacesAndNewlines))?.count != 32))
+        }.disabled(!canConnect || !setup.valid)
     }
 }

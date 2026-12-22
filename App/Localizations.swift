@@ -37,7 +37,7 @@ enum Message: String, CaseIterable {
     case welcome, introduction, local, storage, sensitive, secrets, control, indicator, policy, enable
     case general, shortcuts, sync, privacy, dismiss, clearQuestion, cancel, clear, clearWarning, clipboard, capture, retention, login, access, request, pasteInfo, automatic, previewInfo
     case plainPaste, recordShortcut, reset, inHistory, select, search, type, exitSearch, deleteSelected, lockHistory, lockInfo, saved
-    case connected, syncNow, disconnect, connect, joinInfo, keyCopied, copyKey, showKey, syncOff, service, other, folderInfo, setup, create, join, enterKey, syncInfo, choose, enableSync, parent
+    case reuseKey, connected, syncNow, disconnect, connect, joinInfo, keyCopied, copyKey, showKey, syncOff, service, other, folderInfo, setup, create, join, enterKey, syncInfo, choose, enableSync, parent
     case policyTitle, dataPolicy, localPolicy, cloudPolicy, webPolicy, deletePolicy, done
     case tooBig, busy, clipboardDenied, invalidShortcut, conflict, unlockReason, protect, unprotect, noKey, syncing, synced
     case keychain, missingKey, wrongKey, folderError, invalidFile, notFound

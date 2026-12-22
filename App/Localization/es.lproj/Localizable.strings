@@ -105,6 +105,7 @@
 "setup" = "Configuración";
 "create" = "Nuevo historial";
 "join" = "Usar uno existente";
+"reuseKey" = "Usar la clave de sincronización guardada en el llavero";
 "enterKey" = "Clave del otro dispositivo";
 "syncInfo" = "Se comparte todo el historial, incluidas imágenes y nombres de apps, en archivos cifrados. Las eliminaciones y el plazo de conservación más corto se aplican a todos los dispositivos conectados.";
 "choose" = "Elegir carpeta y activar sincronización…";

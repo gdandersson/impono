@@ -105,6 +105,7 @@
 "setup" = "Inställning";
 "create" = "Ny historik";
 "join" = "Anslut till befintlig";
+"reuseKey" = "Använd sparad synkroniseringsnyckel från Nyckelring";
 "enterKey" = "Nyckel från din andra enhet";
 "syncInfo" = "Hela historiken, inklusive bilder och appnamn, synkroniseras som krypterade filer. Raderingar och den kortaste lagringstiden gäller alla anslutna enheter.";
 "choose" = "Välj mapp och aktivera synkronisering…";

@@ -54,7 +54,7 @@
 "sensitive" = "Vertrauliche Inhalte";
 "secrets" = "Als privat markierte Einträge werden übersprungen. Nicht markierte Geheimnisse können gespeichert werden.";
 "control" = "Du entscheidest";
-"indicator" = "Ein orangefarbenes Pausenzeichen auf dem Symbol in der Menüleiste bedeutet, dass Impono keine neuen Einträge speichert.";
+"indicator" = "Ein ausgefülltes Symbol in der Menüleiste zeigt die Aufzeichnung an. Du kannst jederzeit pausieren oder den Verlauf löschen.";
 "policy" = "Datenschutzrichtlinie";
 "enable" = "Verlauf aktivieren";
 

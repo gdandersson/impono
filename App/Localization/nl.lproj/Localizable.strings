@@ -54,7 +54,7 @@
 "sensitive" = "Gevoelige inhoud";
 "secrets" = "Privé gemarkeerde onderdelen worden overgeslagen. Ongemarkeerde geheimen kunnen worden bewaard.";
 "control" = "Jij bepaalt";
-"indicator" = "Een oranje pauzeteken op het menubalksymbool betekent dat Impono geen nieuwe fragmenten bewaart.";
+"indicator" = "Een gevuld klembord in de menubalk betekent dat vastleggen aanstaat. Pauzeer of wis de geschiedenis wanneer je wilt.";
 "policy" = "Privacybeleid";
 "enable" = "Schakel geschiedenis in";
 

@@ -54,7 +54,7 @@
 "sensitive" = "Sensitivt innhold";
 "secrets" = "Impono hopper over private utklipp. Hemmeligheter uten merking kan bli lagret.";
 "control" = "Du bestemmer";
-"indicator" = "Et oransje pausesymbol på menylinjeikonet betyr at Impono ikke lagrer nye utklipp.";
+"indicator" = "Et fylt utklippstavleikon i menylinjen viser at lagring er på. Ta pause eller tøm historikken når som helst.";
 "policy" = "Personvernerklæring";
 "enable" = "Aktiver historikk";
 

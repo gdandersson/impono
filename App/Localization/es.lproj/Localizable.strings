@@ -54,7 +54,7 @@
 "sensitive" = "Contenido sensible";
 "secrets" = "Se omiten los elementos marcados como privados. Los secretos sin marcar podrían guardarse.";
 "control" = "Tú decides";
-"indicator" = "Un símbolo de pausa naranja en el icono de la barra de menús indica que Impono no guarda elementos nuevos.";
+"indicator" = "Un portapapeles relleno en la barra de menús indica que la captura está activa. Puedes pausarla o borrar el historial cuando quieras.";
 "policy" = "Política de privacidad";
 "enable" = "Activar historial";
 

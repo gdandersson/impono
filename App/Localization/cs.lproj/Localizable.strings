@@ -54,7 +54,7 @@
 "sensitive" = "Citlivý obsah";
 "secrets" = "Položky označené jako soukromé se vynechají. Neoznačené citlivé údaje se mohou uložit.";
 "control" = "Rozhodujete vy";
-"indicator" = "Oranžová značka pozastavení na ikoně v řádku nabídek znamená, že Impono neukládá nové položky.";
+"indicator" = "Plná ikona schránky v řádku nabídek značí aktivní ukládání. Kdykoli ho můžete pozastavit nebo historii smazat.";
 "policy" = "Ochrana soukromí";
 "enable" = "Zapnout historii";
 

@@ -54,7 +54,7 @@
 "sensitive" = "Arkaluonteinen sisältö";
 "secrets" = "Yksityisiksi merkityt leikkeet ohitetaan. Merkitsemättömät salaisuudet voivat tallentua.";
 "control" = "Sinä päätät";
-"indicator" = "Oranssi taukomerkki valikkorivin kuvakkeessa tarkoittaa, ettei Impono tallenna uusia leikkeitä.";
+"indicator" = "Täytetty leikepöytäkuvake valikkorivillä kertoo tallennuksesta. Voit keskeyttää tallennuksen tai tyhjentää historian milloin vain.";
 "policy" = "Tietosuojakäytäntö";
 "enable" = "Ota historia käyttöön";
 

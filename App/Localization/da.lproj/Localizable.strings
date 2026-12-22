@@ -54,7 +54,7 @@
 "sensitive" = "Følsomt indhold";
 "secrets" = "Private udklip springes over. Hemmeligheder uden mærkning kan blive gemt.";
 "control" = "Du bestemmer";
-"indicator" = "Et orange pausesymbol på ikonet i menulinjen betyder, at Impono ikke gemmer nye klip.";
+"indicator" = "En udfyldt udklipsholder på menulinjen viser, at registrering er aktiv. Hold pause eller ryd historikken når som helst.";
 "policy" = "Anonymitetspolitik";
 "enable" = "Slå historik til";
 

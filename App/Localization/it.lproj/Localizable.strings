@@ -54,7 +54,7 @@
 "sensitive" = "Contenuti sensibili";
 "secrets" = "Impono ignora gli elementi contrassegnati come privati. I segreti non contrassegnati possono essere salvati.";
 "control" = "Decidi tu";
-"indicator" = "Un simbolo di pausa arancione sull’icona nella barra dei menu indica che Impono non salva nuovi elementi.";
+"indicator" = "L’icona piena nella barra dei menu indica che la registrazione è attiva. Puoi sospenderla o cancellare la cronologia in qualsiasi momento.";
 "policy" = "Informativa sulla privacy";
 "enable" = "Attiva cronologia";
 

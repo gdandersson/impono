@@ -54,7 +54,7 @@
 "sensitive" = "Sensitive content";
 "secrets" = "Impono skips items marked private. Unmarked secrets may still be saved.";
 "control" = "You control capture";
-"indicator" = "An orange pause badge on the menu bar icon means Impono isn’t recording.";
+"indicator" = "A filled clipboard in the menu bar means capture is on. Pause or clear history anytime.";
 "policy" = "Privacy policy";
 "enable" = "Enable history";
 

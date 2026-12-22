@@ -54,7 +54,7 @@
 "sensitive" = "Känsligt innehåll";
 "secrets" = "Impono hoppar över privata urklipp. Om märkningen saknas kan känsliga uppgifter sparas.";
 "control" = "Du bestämmer";
-"indicator" = "En orange paussymbol på ikonen i menyraden betyder att Impono inte sparar nya urklipp.";
+"indicator" = "En fylld urklippssymbol i menyraden visar att registrering pågår. Pausa eller rensa historiken när du vill.";
 "policy" = "Integritetspolicy";
 "enable" = "Aktivera historik";
 

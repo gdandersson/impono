@@ -36,35 +36,25 @@ extension Kind {
 }
 
 struct Brand: View {
-    var size: CGFloat = 32
+    let recording: Bool
+    var size: CGFloat = 22
 
-    // Use the same multi-resolution artwork as Finder and System Settings.
-    static var icon: NSImage { NSApp.applicationIconImage }
+    static func symbol(recording: Bool) -> String {
+        recording ? "clipboard.fill" : "clipboard"
+    }
 
-    static func menuIcon(recording: Bool, title: String) -> NSImage {
-        let artwork = icon
-        let image = NSImage(size: NSSize(width: 22, height: 22), flipped: false) { rect in
-            artwork.draw(in: rect)
-            if !recording {
-                NSColor.systemOrange.setFill()
-                NSBezierPath(ovalIn: NSRect(x: 11, y: 0, width: 11, height: 11)).fill()
-                NSColor.black.setFill()
-                for x: CGFloat in [14, 17] {
-                    NSBezierPath(roundedRect: NSRect(x: x, y: 3, width: 2, height: 5),
-                                 xRadius: 0.5, yRadius: 0.5).fill()
-                }
-            }
-            return true
-        }
-        image.isTemplate = false
-        image.accessibilityDescription = title
+    static func menuIcon(recording: Bool, title: String) -> NSImage? {
+        let image = NSImage(systemSymbolName: symbol(recording: recording), accessibilityDescription: title)?
+            .withSymbolConfiguration(.preferringMonochrome())
+        image?.isTemplate = true
         return image
     }
 
     var body: some View {
-        Image(nsImage: Self.icon)
-            .resizable().interpolation(.high).scaledToFit()
-            .frame(width: size, height: size)
+        Image(systemName: Self.symbol(recording: recording))
+            .symbolRenderingMode(.monochrome)
+            .font(.system(size: size, weight: .medium))
+            .foregroundStyle(Color.mintInk)
             .accessibilityHidden(true)
     }
 }
@@ -75,7 +65,7 @@ struct Overlay: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                Brand()
+                Brand(recording: model.recording).frame(width: 24, height: 26)
                 ViewThatFits {
                     HStack(spacing: 9) {
                         Text(tr(.history)).font(.system(size: 17, weight: .semibold))

@@ -6,7 +6,7 @@ For macOS, open `Impono.xcodeproj` in Xcode 16 or newer and run the Impono schem
 
 ## Using Impono
 
-Choose **Enable history** on first launch. Left-click the Impono app icon in the menu bar to toggle history. Right-click or Control-click for the menu. Use the pause button beside Settings in history to stop recording new copies. An orange pause badge appears on the menu bar icon while capture is off. Press the play button to resume. If macOS prompts for clipboard access, background capture needs permission to read changes from other apps. [Apple describes the pasteboard access controls here](https://developer.apple.com/documentation/appkit/nspasteboard/accessbehavior-86972).
+Choose **Enable history** on first launch. Left-click the Impono app icon in the menu bar to toggle history. Right-click or Control-click for the menu. Use the pause button beside Settings in history to stop recording new copies. The menu bar shows a single-color clipboard, filled when capture is on and outlined when it is off. Press the play button to resume. If macOS prompts for clipboard access, background capture needs permission to read changes from other apps. [Apple describes the pasteboard access controls here](https://developer.apple.com/documentation/appkit/nspasteboard/accessbehavior-86972).
 
 | Action | Default shortcut |
 | --- | --- |

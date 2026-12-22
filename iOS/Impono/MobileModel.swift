@@ -109,13 +109,14 @@ final class MobileModel: ObservableObject {
         if folder != nil { await refresh() }
     }
 
-    func connect(_ server: ServerProfile, key: Data, joining: Bool) async {
-        guard !locked, folder == nil, !busy else { return }
-        busy = true
-        do { folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked }) }
-        catch { issue = error.localizedDescription }
-        busy = false
-        if folder != nil { await refresh() }
+    func connect(_ server: ServerProfile, key: Data, joining: Bool) async throws {
+        guard !locked, folder == nil, !busy else { throw CancellationError() }
+        do {
+            busy = true
+            defer { busy = false }
+            folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked })
+        }
+        await refresh()
     }
 
     func disconnect() {

@@ -163,8 +163,15 @@
 "hostChanged" = "Otisk serveru se změnil. Synchronizace byla zastavena.";
 "invalidServer" = "Zkontrolujte hostitele, port, uživatelské jméno, heslo a cestu.";
 "serverError" = "Nelze synchronizovat. Zkontrolujte server, přihlášení a oprávnění složky.";
-"serverInfo" = "Zvolte existující složku. Impono v ní vytvoří nebo otevře Impono History.";
+"serverInfo" = "„.“ je výchozí složka na serveru. Pro Impono History vyberte nadřazenou složku s právem zápisu.";
 "testConnection" = "Otestovat připojení";
 "testingConnection" = "Testování připojení…";
-"connectionOK" = "Připojeno. Složku lze číst.";
+"historyDirectory" = "Složku nelze otevřít. Zkontrolujte cestu a práva ke čtení.";
+"historyMarker" = "Soubor Impono History/key.impono chybí, je neplatný nebo nečitelný.";
+"createHistoryError" = "Nelze vytvořit Impono History. Zkontrolujte, zda složka již existuje a zda máte právo zápisu.";
+"writeHistoryError" = "Do složky Impono History nelze zapisovat soubory.";
+"renameHistoryError" = "Dočasný soubor ve složce Impono History nelze přejmenovat.";
+"archiveVerified" = "Historie a klíč byly ověřeny. Zapnutím synchronizace připojení uložíte.";
+"savedKeyHint" = "V Klíčence je k dispozici synchronizační klíč.";
+"connectionOK" = "Složka je čitelná. Zápis nebyl ověřen.";
 "connectionFailed" = "Připojení selhalo. Zkontrolujte hostitele, port, přihlašovací údaje a cestu.";

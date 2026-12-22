@@ -6,21 +6,32 @@ struct SyncSetup {
     var input = ""
     var savedKey: Data?
     var reuse = false
+    var reuseForCreation = false
 
     mutating func offer(_ key: Data?) {
         loaded = true
         savedKey = key
         joining = key != nil
         reuse = joining
+        reuseForCreation = false
         input = ""
     }
 
-    var valid: Bool { loaded && (!joining || secret()?.count == 32) }
+    var joinKey: Data? {
+        guard joining else { return nil }
+        return reuse ? savedKey : Data(base64Encoded: input.trimmingCharacters(in: .whitespacesAndNewlines))
+    }
+
+    var valid: Bool {
+        guard loaded else { return false }
+        if joining { return joinKey?.count == 32 }
+        return !reuseForCreation || savedKey?.count == 32
+    }
 
     func secret() -> Data? {
-        guard joining else { return Keys.random() }
-        if reuse { return savedKey }
-        return Data(base64Encoded: input.trimmingCharacters(in: .whitespacesAndNewlines))
+        guard valid else { return nil }
+        if joining { return joinKey }
+        return reuseForCreation ? savedKey : Keys.random()
     }
 }
 
@@ -35,16 +46,19 @@ struct SyncSetupFields: View {
         #if os(macOS)
         .pickerStyle(.segmented)
         #endif
-        if setup.joining {
-            if setup.savedKey != nil {
+        if setup.savedKey != nil {
+            Text(tr(.savedKeyHint)).font(.footnote).foregroundStyle(.secondary)
+            if setup.joining {
                 Toggle(tr(.reuseKey), isOn: $setup.reuse)
+            } else {
+                Toggle(tr(.reuseKey), isOn: $setup.reuseForCreation)
             }
-            if !setup.reuse {
-                SecureField(tr(.enterKey), text: $setup.input)
-                    #if os(iOS)
-                    .textInputAutocapitalization(.never).autocorrectionDisabled()
-                    #endif
-            }
+        }
+        if setup.joining && !setup.reuse {
+            SecureField(tr(.enterKey), text: $setup.input)
+                #if os(iOS)
+                .textInputAutocapitalization(.never).autocorrectionDisabled()
+                #endif
         }
     }
 }
@@ -54,21 +68,25 @@ struct ServerForm: View {
     @State private var confirmed = false
     @State private var reading = false
     @State private var testing = false
-    @State private var connected = false
+    @State private var success: Message?
+    @State private var resolvedParent: String?
+    @State private var revision = UUID()
     @State private var error = ""
     let setup: SyncSetup
-    let connect: (ServerProfile, Data) -> Void
+    let connect: (ServerProfile, Data, Bool) async throws -> Void
 
     private var canConnect: Bool { server.valid && confirmed && !reading && !testing }
 
-    init(service: String, setup: SyncSetup, connect: @escaping (ServerProfile, Data) -> Void) {
+    init(service: String, setup: SyncSetup, connect: @escaping (ServerProfile, Data, Bool) async throws -> Void) {
         _server = State(initialValue: ServerProfile(service: service, port: service == "FTP" ? "21" : "22"))
         self.setup = setup
         self.connect = connect
     }
 
     private func clearResult() {
-        connected = false
+        revision = UUID()
+        success = nil
+        resolvedParent = nil
         error = ""
     }
 
@@ -120,17 +138,20 @@ struct ServerForm: View {
         }
         Button(tr(testing ? .testingConnection : .testConnection)) {
             clearResult()
+            let request = revision
+            let key = setup.valid ? setup.joinKey : nil
+            let profile = server
             testing = true
             Task {
                 defer { testing = false }
                 do {
-                    try await server.testConnection()
-                    connected = true
-                } catch ServerError.changed {
-                    reset()
-                    error = tr(.hostChanged)
+                    let parent = try await profile.testConnection(joiningWith: key)
+                    guard revision == request else { return }
+                    resolvedParent = parent
+                    success = key == nil ? .connectionOK : .archiveVerified
                 } catch {
-                    self.error = tr(.connectionFailed)
+                    guard revision == request else { return }
+                    show(error)
                 }
             }
         }
@@ -138,15 +159,38 @@ struct ServerForm: View {
         .onChange(of: server.username) { _, _ in clearResult() }
         .onChange(of: server.password) { _, _ in clearResult() }
         .onChange(of: server.path) { _, _ in clearResult() }
-        .onChange(of: confirmed) { _, _ in connected = false }
-        if connected {
-            Label(tr(.connectionOK), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+        .onChange(of: confirmed) { _, _ in clearResult() }
+        .onChange(of: setup.joining) { _, _ in clearResult() }
+        .onChange(of: setup.joinKey) { _, _ in clearResult() }
+        if let success {
+            Label(tr(success), systemImage: "checkmark.circle.fill")
+                .foregroundStyle(.green).fixedSize(horizontal: false, vertical: true)
+            if let resolvedParent {
+                LabeledContent(tr(.path)) {
+                    Text(verbatim: resolvedParent).textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
+                }
+            }
         } else if !error.isEmpty {
-            Text(error).foregroundStyle(.orange)
+            Text(error).foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
         }
         Button(tr(.enableSync)) {
             guard let secret = setup.secret() else { return }
-            connect(server, secret)
+            clearResult()
+            let profile = server
+            let joining = setup.joining
+            Task {
+                do { try await connect(profile, secret, joining) }
+                catch { show(error) }
+            }
         }.disabled(!canConnect || !setup.valid)
+    }
+
+    private func show(_ failure: Error) {
+        clearResult()
+        switch failure {
+        case ServerError.changed: reset(); error = tr(.hostChanged)
+        case ServerError.connection: error = tr(.connectionFailed)
+        default: error = failure.localizedDescription
+        }
     }
 }

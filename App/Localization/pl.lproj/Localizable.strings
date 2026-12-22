@@ -163,8 +163,15 @@
 "hostChanged" = "Odcisk klucza serwera zmienił się. Synchronizację zatrzymano.";
 "invalidServer" = "Sprawdź host, port, nazwę użytkownika, hasło i ścieżkę.";
 "serverError" = "Nie można synchronizować. Sprawdź serwer, dane logowania i uprawnienia folderu.";
-"serverInfo" = "Wybierz istniejący folder. Impono utworzy lub otworzy w nim Impono History.";
+"serverInfo" = "„.” oznacza katalog początkowy na serwerze. Wybierz dla Impono History katalog nadrzędny z prawem zapisu.";
 "testConnection" = "Sprawdź połączenie";
 "testingConnection" = "Sprawdzanie połączenia…";
-"connectionOK" = "Połączono. Można odczytać folder.";
+"historyDirectory" = "Nie można otworzyć katalogu. Sprawdź ścieżkę i prawo odczytu.";
+"historyMarker" = "Brak pliku Impono History/key.impono, jest on nieprawidłowy lub nie można go odczytać.";
+"createHistoryError" = "Nie można utworzyć Impono History. Sprawdź, czy katalog już istnieje i czy masz prawo zapisu.";
+"writeHistoryError" = "Nie można zapisać plików w Impono History.";
+"renameHistoryError" = "Nie można zmienić nazwy pliku tymczasowego w Impono History.";
+"archiveVerified" = "Zweryfikowano historię i klucz. Włącz synchronizację, aby zapisać połączenie.";
+"savedKeyHint" = "W pęku kluczy jest dostępny klucz synchronizacji.";
+"connectionOK" = "Można odczytać katalog. Nie sprawdzono prawa zapisu.";
 "connectionFailed" = "Nie udało się połączyć. Sprawdź host, port, dane logowania i ścieżkę.";

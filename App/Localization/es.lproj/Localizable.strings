@@ -163,8 +163,15 @@
 "hostChanged" = "La huella del servidor ha cambiado. Sincronización detenida.";
 "invalidServer" = "Revisa el servidor, el puerto, el usuario, la contraseña y la ruta.";
 "serverError" = "No se puede sincronizar. Revisa el servidor, las credenciales y los permisos de la carpeta.";
-"serverInfo" = "Elige una carpeta existente. Impono creará o abrirá Impono History en ella.";
+"serverInfo" = "«.» es la carpeta inicial del servidor. Elige una carpeta superior con permiso de escritura para Impono History.";
 "testConnection" = "Probar conexión";
 "testingConnection" = "Probando la conexión…";
-"connectionOK" = "Conexión establecida. Se puede leer la carpeta.";
+"historyDirectory" = "No se puede abrir la carpeta. Comprueba la ruta y los permisos de lectura.";
+"historyMarker" = "Impono History/key.impono no existe, no es válido o no se puede leer.";
+"createHistoryError" = "No se puede crear Impono History. Comprueba si la carpeta ya existe y si tienes permiso de escritura.";
+"writeHistoryError" = "No se pueden escribir archivos en Impono History.";
+"renameHistoryError" = "No se puede cambiar el nombre del archivo temporal en Impono History.";
+"archiveVerified" = "Historial y clave verificados. Activa la sincronización para guardar la conexión.";
+"savedKeyHint" = "Hay una clave de sincronización en el llavero.";
+"connectionOK" = "La carpeta se puede leer. No se ha comprobado el acceso de escritura.";
 "connectionFailed" = "Error de conexión. Revisa el servidor, el puerto, las credenciales y la ruta.";

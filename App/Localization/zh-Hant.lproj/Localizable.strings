@@ -163,8 +163,15 @@
 "hostChanged" = "伺服器指紋已變更，同步已停止。";
 "invalidServer" = "請檢查主機、連接埠、使用者名稱、密碼與路徑。";
 "serverError" = "無法同步。請檢查伺服器、登入資訊與檔案夾權限。";
-"serverInfo" = "請指定現有檔案夾。Impono 會在其中建立或開啟 Impono History。";
+"serverInfo" = "「.」代表登入伺服器時的起始檔案夾。請為 Impono History 選擇可寫入的上層檔案夾。";
 "testConnection" = "測試連線";
 "testingConnection" = "正在測試連線…";
-"connectionOK" = "已連線。可以讀取檔案夾。";
+"historyDirectory" = "無法打開檔案夾。請檢查路徑和讀取權限。";
+"historyMarker" = "Impono History/key.impono 遺失、無效或無法讀取。";
+"createHistoryError" = "無法建立 Impono History。請檢查檔案夾是否已存在，以及你是否有寫入權限。";
+"writeHistoryError" = "無法在 Impono History 中寫入檔案。";
+"renameHistoryError" = "無法重新命名 Impono History 中的暫存檔。";
+"archiveVerified" = "已驗證歷史記錄與密鑰。啟用同步以儲存連線。";
+"savedKeyHint" = "鑰匙圈中有可用的同步密鑰。";
+"connectionOK" = "可讀取檔案夾。尚未測試寫入權限。";
 "connectionFailed" = "連線失敗。請檢查主機、連接埠、登入資訊和路徑。";

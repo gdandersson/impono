@@ -163,8 +163,15 @@
 "hostChanged" = "Palvelimen sormenjälki muuttui. Synkronointi keskeytettiin.";
 "invalidServer" = "Tarkista palvelin, portti, käyttäjätunnus, salasana ja polku.";
 "serverError" = "Synkronointi epäonnistui. Tarkista palvelin, kirjautuminen ja kansion oikeudet.";
-"serverInfo" = "Valitse olemassa oleva kansio. Impono luo tai avaa siellä Impono History -kansion.";
+"serverInfo" = "”.” on palvelimen aloituskansio. Valitse Impono History -kansiolle yläkansio, johon voit kirjoittaa.";
 "testConnection" = "Testaa yhteys";
 "testingConnection" = "Testataan yhteyttä…";
-"connectionOK" = "Yhteys muodostettu. Kansiota voidaan lukea.";
+"historyDirectory" = "Kansiota ei voi avata. Tarkista polku ja lukuoikeus.";
+"historyMarker" = "Impono History/key.impono puuttuu, on virheellinen tai sitä ei voi lukea.";
+"createHistoryError" = "Impono History -kansiota ei voi luoda. Tarkista, onko kansio jo olemassa ja onko sinulla kirjoitusoikeus.";
+"writeHistoryError" = "Impono History -kansioon ei voi kirjoittaa tiedostoja.";
+"renameHistoryError" = "Impono History -kansion väliaikaista tiedostoa ei voi nimetä uudelleen.";
+"archiveVerified" = "Historia ja avain on vahvistettu. Tallenna yhteys ottamalla synkronointi käyttöön.";
+"savedKeyHint" = "Avainnipussa on synkronointiavain.";
+"connectionOK" = "Kansiota voi lukea. Kirjoitusoikeutta ei ole testattu.";
 "connectionFailed" = "Yhteyden muodostus epäonnistui. Tarkista palvelin, portti, kirjautumistiedot ja polku.";

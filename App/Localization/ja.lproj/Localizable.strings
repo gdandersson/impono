@@ -163,8 +163,15 @@
 "hostChanged" = "サーバの指紋が変わったため同期を停止しました。";
 "invalidServer" = "ホスト、ポート、ユーザ名、パスワード、パスを確認してください。";
 "serverError" = "同期できません。サーバ、ログイン情報、フォルダの権限を確認してください。";
-"serverInfo" = "既存のフォルダを指定してください。その中に Impono History を作成するか、既存のものを開きます。";
+"serverInfo" = "「.」はサーバーのログイン時のフォルダです。Impono History の親フォルダには書き込み可能な場所を選んでください。";
 "testConnection" = "接続をテスト";
 "testingConnection" = "接続をテスト中…";
-"connectionOK" = "接続しました。フォルダを読み取れます。";
+"historyDirectory" = "フォルダを開けません。パスと読み取り権限を確認してください。";
+"historyMarker" = "Impono History/key.impono が存在しないか、無効または読み取り不可です。";
+"createHistoryError" = "Impono History を作成できません。既存のフォルダと書き込み権限を確認してください。";
+"writeHistoryError" = "Impono History にファイルを書き込めません。";
+"renameHistoryError" = "Impono History 内の一時ファイルの名前を変更できません。";
+"archiveVerified" = "履歴とキーを確認しました。同期を有効にすると接続が保存されます。";
+"savedKeyHint" = "キーチェーンに同期キーがあります。";
+"connectionOK" = "フォルダを読み取れます。書き込み権限は未確認です。";
 "connectionFailed" = "接続できません。ホスト、ポート、ログイン情報、パスを確認してください。";

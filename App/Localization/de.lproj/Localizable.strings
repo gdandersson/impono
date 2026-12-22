@@ -163,8 +163,15 @@
 "hostChanged" = "Serverfingerabdruck geändert. Synchronisierung gestoppt.";
 "invalidServer" = "Prüfe Host, Port, Benutzername, Passwort und Pfad.";
 "serverError" = "Synchronisierung fehlgeschlagen. Prüfe Server, Anmeldung und Ordnerrechte.";
-"serverInfo" = "Wähle einen vorhandenen Ordner. Impono erstellt oder öffnet darin Impono History.";
+"serverInfo" = "„.“ ist der Startordner auf dem Server. Wähle für Impono History einen übergeordneten Ordner mit Schreibzugriff.";
 "testConnection" = "Verbindung testen";
 "testingConnection" = "Verbindung wird getestet…";
-"connectionOK" = "Verbunden. Der Ordner ist lesbar.";
+"historyDirectory" = "Ordner lässt sich nicht öffnen. Prüfe Pfad und Lesezugriff.";
+"historyMarker" = "Impono History/key.impono fehlt, ist ungültig oder nicht lesbar.";
+"createHistoryError" = "Impono History lässt sich nicht erstellen. Prüfe, ob der Ordner schon existiert und du Schreibzugriff hast.";
+"writeHistoryError" = "Dateien lassen sich nicht in Impono History schreiben.";
+"renameHistoryError" = "Die temporäre Datei in Impono History lässt sich nicht umbenennen.";
+"archiveVerified" = "Verlauf und Schlüssel geprüft. Aktiviere die Synchronisierung, um die Verbindung zu speichern.";
+"savedKeyHint" = "Ein Synchronisierungsschlüssel ist im Schlüsselbund verfügbar.";
+"connectionOK" = "Ordner lesbar. Schreibzugriff wurde nicht geprüft.";
 "connectionFailed" = "Verbindung fehlgeschlagen. Prüfe Host, Port, Anmeldedaten und Pfad.";

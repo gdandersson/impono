@@ -324,8 +324,8 @@ struct SyncSettings: View {
                 Text(tr(.syncInfo))
                     .font(.callout).foregroundStyle(.secondary)
                 if provider == "FTP" || provider == "SFTP" {
-                    ServerForm(service: provider, setup: setup) { server, secret in
-                        model.configure(server, key: secret, joining: setup.joining)
+                    ServerForm(service: provider, setup: setup) { server, secret, joining in
+                        try await model.configure(server, key: secret, joining: joining)
                     }.id(provider).disabled(model.preparing)
                     if model.preparing { ProgressView() }
                 } else {

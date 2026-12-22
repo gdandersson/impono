@@ -163,8 +163,15 @@
 "hostChanged" = "Serverns fingeravtryck har ändrats. Synkroniseringen har stoppats.";
 "invalidServer" = "Kontrollera värd, port, användarnamn, lösenord och sökväg.";
 "serverError" = "Synkronisering misslyckades. Kontrollera servern, inloggningen och mappens behörigheter.";
-"serverInfo" = "Ange en befintlig mapp. Impono skapar eller öppnar Impono History i den.";
+"serverInfo" = "”.” är startmappen på servern. Välj en skrivbar överordnad mapp för Impono History.";
 "testConnection" = "Testa anslutningen";
 "testingConnection" = "Testar anslutningen…";
-"connectionOK" = "Ansluten. Mappen går att läsa.";
+"historyDirectory" = "Kan inte öppna mappen. Kontrollera sökvägen och läsbehörigheten.";
+"historyMarker" = "Impono History/key.impono saknas, är ogiltig eller kan inte läsas.";
+"createHistoryError" = "Kan inte skapa Impono History. Kontrollera om mappen redan finns och om du har skrivbehörighet.";
+"writeHistoryError" = "Kan inte skriva filer i Impono History.";
+"renameHistoryError" = "Kan inte byta namn på den tillfälliga filen i Impono History.";
+"archiveVerified" = "Historiken och nyckeln har verifierats. Aktivera synkronisering för att spara anslutningen.";
+"savedKeyHint" = "Det finns en synkroniseringsnyckel i Nyckelring.";
+"connectionOK" = "Mappen kan läsas. Skrivåtkomst har inte testats.";
 "connectionFailed" = "Anslutningen misslyckades. Kontrollera värd, port, inloggningsuppgifter och sökväg.";

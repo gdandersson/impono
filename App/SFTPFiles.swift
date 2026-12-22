@@ -24,7 +24,19 @@ private final class SSHConnection {
     deinit { libssh2_session_free(session) }
 }
 
+struct SFTPFailure: LocalizedError {
+    let step: Message
+    let path: String
+    let status: UInt
+
+    var errorDescription: String? {
+        let code = status == 0 ? "" : " (SFTP \(status))"
+        return tr(step) + code + "\n" + path
+    }
+}
+
 final class SFTPFiles: ServerFiles {
+    let parent: String
     private let connection: SSHConnection
     private let channel: OpaquePointer
     private let directory: String
@@ -41,17 +53,40 @@ final class SFTPFiles: ServerFiles {
                                           profile.password, UInt32(profile.password.utf8.count), nil) == 0,
               let channel = libssh2_sftp_init(connection.session) else { throw ServerError.connection }
         self.channel = channel
-        directory = target == .parent ? profile.path : profile.directory
+        parent = Self.resolve(profile.path, channel: channel)
+        let prefix = parent.hasSuffix("/") ? parent : parent + "/"
+        directory = target == .parent ? parent : prefix + "Impono History"
         if target == .createHistory && libssh2_sftp_mkdir_ex(channel, directory, UInt32(directory.utf8.count), 0o700) != 0 {
-            throw ServerError.connection
+            let failure = failure(.createHistoryError)
+            // A previous attempt can leave an empty directory if the first
+            // upload failed. Never replace a marker or any existing content.
+            guard let entries = try? list(), entries.subtracting([".", ".."]).isEmpty else { throw failure }
         }
+    }
+
+    // SFTP REALPATH uses the server's view of the login directory, including
+    // chroots. Servers without REALPATH retain the original relative path.
+    private static func resolve(_ path: String, channel: OpaquePointer) -> String {
+        guard !path.hasPrefix("/") else { return path }
+        var bytes = [CChar](repeating: 0, count: 4096)
+        let capacity = UInt32(bytes.count)
+        let count = libssh2_sftp_symlink_ex(channel, path, UInt32(path.utf8.count),
+                                             &bytes, capacity, LIBSSH2_SFTP_REALPATH)
+        guard count > 0, count < capacity,
+              let resolved = String(bytes: bytes.prefix(Int(count)).map({ UInt8(bitPattern: $0) }), encoding: .utf8),
+              resolved.hasPrefix("/"), !resolved.contains("\0") else { return path }
+        return resolved
+    }
+
+    private func failure(_ step: Message) -> SFTPFailure {
+        SFTPFailure(step: step, path: directory, status: libssh2_sftp_last_error(channel))
     }
 
     deinit { libssh2_sftp_shutdown(channel) }
 
     func list() throws -> Set<String> {
         guard let handle = libssh2_sftp_open_ex(channel, directory, UInt32(directory.utf8.count), 0, 0,
-                                                LIBSSH2_SFTP_OPENDIR) else { throw ServerError.connection }
+                                                LIBSSH2_SFTP_OPENDIR) else { throw failure(.historyDirectory) }
         defer { libssh2_sftp_close_handle(handle) }
         var entries = Set<String>()
         var bytes = [CChar](repeating: 0, count: 4096)
@@ -87,7 +122,7 @@ final class SFTPFiles: ServerFiles {
         let path = directory + "/" + name
         let flags = UInt(LIBSSH2_FXF_WRITE | LIBSSH2_FXF_CREAT | LIBSSH2_FXF_EXCL)
         guard let handle = libssh2_sftp_open_ex(channel, temporary, UInt32(temporary.utf8.count), flags,
-                                                0o600, LIBSSH2_SFTP_OPENFILE) else { throw ServerError.connection }
+                                                0o600, LIBSSH2_SFTP_OPENFILE) else { throw failure(.writeHistoryError) }
         do {
             try data.withUnsafeBytes { bytes in
                 var offset = 0
@@ -95,7 +130,7 @@ final class SFTPFiles: ServerFiles {
                     try Task.checkCancellation()
                     let start = bytes.baseAddress!.advanced(by: offset).assumingMemoryBound(to: CChar.self)
                     let n = libssh2_sftp_write(handle, start, bytes.count - offset)
-                    guard n > 0 else { throw ServerError.connection }
+                    guard n > 0 else { throw failure(.writeHistoryError) }
                     offset += n
                 }
             }
@@ -104,11 +139,16 @@ final class SFTPFiles: ServerFiles {
             libssh2_sftp_unlink_ex(channel, temporary, UInt32(temporary.utf8.count))
             throw error
         }
-        guard libssh2_sftp_close_handle(handle) == 0,
-              libssh2_sftp_rename_ex(channel, temporary, UInt32(temporary.utf8.count),
-                                     path, UInt32(path.utf8.count), 0) == 0 else {
+        guard libssh2_sftp_close_handle(handle) == 0 else {
+            let error = failure(.writeHistoryError)
             libssh2_sftp_unlink_ex(channel, temporary, UInt32(temporary.utf8.count))
-            throw ServerError.connection
+            throw error
+        }
+        guard libssh2_sftp_rename_ex(channel, temporary, UInt32(temporary.utf8.count),
+                                     path, UInt32(path.utf8.count), 0) == 0 else {
+            let error = failure(.renameHistoryError)
+            libssh2_sftp_unlink_ex(channel, temporary, UInt32(temporary.utf8.count))
+            throw error
         }
     }
 

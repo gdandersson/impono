@@ -96,11 +96,9 @@ struct MobilePreferences: View {
                     catch { model.issue = error.localizedDescription }
                 }
                 if service == "FTP" || service == "SFTP" {
-                    ServerForm(service: service, setup: setup) { server, secret in
-                        Task {
-                            await model.connect(server, key: secret, joining: setup.joining)
-                            if model.folder != nil { setup = SyncSetup() }
-                        }
+                    ServerForm(service: service, setup: setup) { server, secret, joining in
+                        try await model.connect(server, key: secret, joining: joining)
+                        setup = SyncSetup()
                     }.id(service)
                 } else {
                     Text(tr(.folderInfo)).font(.footnote)

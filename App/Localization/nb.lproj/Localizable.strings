@@ -163,8 +163,15 @@
 "hostChanged" = "Serverens fingeravtrykk er endret. Synkroniseringen er stoppet.";
 "invalidServer" = "Kontroller vert, port, brukernavn, passord og sti.";
 "serverError" = "Kan ikke synkronisere. Kontroller server, pålogging og mappetilgang.";
-"serverInfo" = "Velg en eksisterende mappe. Impono oppretter eller åpner Impono History i den.";
+"serverInfo" = "«.» er startmappen på serveren. Velg en skrivbar overordnet mappe for Impono History.";
 "testConnection" = "Test tilkoblingen";
 "testingConnection" = "Tester tilkoblingen…";
-"connectionOK" = "Tilkoblet. Mappen kan leses.";
+"historyDirectory" = "Kan ikke åpne mappen. Kontroller banen og lesetilgangen.";
+"historyMarker" = "Impono History/key.impono mangler, er ugyldig eller kan ikke leses.";
+"createHistoryError" = "Kan ikke opprette Impono History. Sjekk om mappen finnes fra før, og om du har skrivetilgang.";
+"writeHistoryError" = "Kan ikke skrive filer i Impono History.";
+"renameHistoryError" = "Kan ikke endre navnet på den midlertidige filen i Impono History.";
+"archiveVerified" = "Historikken og nøkkelen er bekreftet. Aktiver synkronisering for å lagre tilkoblingen.";
+"savedKeyHint" = "Det finnes en synkroniseringsnøkkel i Nøkkelring.";
+"connectionOK" = "Mappen kan leses. Skrivetilgang er ikke testet.";
 "connectionFailed" = "Tilkoblingen mislyktes. Kontroller vert, port, påloggingsinformasjon og sti.";

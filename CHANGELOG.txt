@@ -1,4 +1,6 @@
 Unreleased
+- On Mac and iOS, resolve relative SFTP paths on the server and show the parent path when testing. Report folder creation, upload and rename errors separately. Joining now tests the history and its key before enabling sync.
+- Added an explicit option to reuse a saved Keychain sync key for a new history. Updated setup guidance and translations in all 19 languages.
 
 v1.04 (build 7) — 2026-12-22
 - macOS and iOS now migrate saved sync destinations from preferences to an atomic settings file in Application Support. Server logins and encryption keys stay in Keychain.

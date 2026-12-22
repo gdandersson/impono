@@ -267,18 +267,14 @@ final class Model: ObservableObject {
         }
     }
 
-    func configure(_ server: ServerProfile, key: Data, joining: Bool) {
-        guard !locked, !preparing, folder == nil else { return }
+    func configure(_ server: ServerProfile, key: Data, joining: Bool) async throws {
+        guard !locked, !preparing, folder == nil else { throw CancellationError() }
         preparing = true
-        Task {
-            defer { preparing = false }
-            do {
-                folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked })
-                syncKey = key
-                issue = nil
-                sync()
-            } catch { report(error) }
-        }
+        defer { preparing = false }
+        folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked })
+        syncKey = key
+        issue = nil
+        sync()
     }
 
     func disconnect() {

@@ -163,8 +163,15 @@
 "hostChanged" = "서버 지문이 변경되어 동기화를 중지했습니다.";
 "invalidServer" = "호스트, 포트, 사용자 이름, 암호 및 경로를 확인하세요.";
 "serverError" = "동기화할 수 없습니다. 서버, 로그인 정보 및 폴더 권한을 확인하세요.";
-"serverInfo" = "기존 폴더를 지정하세요. Impono가 그 안에 Impono History를 만들거나 엽니다.";
+"serverInfo" = "‘.’은 서버 로그인 시 시작 폴더입니다. Impono History의 상위 폴더로 쓰기 가능한 폴더를 선택하세요.";
 "testConnection" = "연결 테스트";
 "testingConnection" = "연결 테스트 중…";
-"connectionOK" = "연결되었습니다. 폴더를 읽을 수 있습니다.";
+"historyDirectory" = "폴더를 열 수 없습니다. 경로와 읽기 권한을 확인하세요.";
+"historyMarker" = "Impono History/key.impono 파일이 없거나 유효하지 않거나 읽을 수 없습니다.";
+"createHistoryError" = "Impono History를 만들 수 없습니다. 기존 폴더와 쓰기 권한을 확인하세요.";
+"writeHistoryError" = "Impono History에 파일을 쓸 수 없습니다.";
+"renameHistoryError" = "Impono History의 임시 파일 이름을 변경할 수 없습니다.";
+"archiveVerified" = "기록과 키가 확인되었습니다. 연결을 저장하려면 동기화를 켜세요.";
+"savedKeyHint" = "키체인에 동기화 키가 있습니다.";
+"connectionOK" = "폴더를 읽을 수 있습니다. 쓰기 권한은 확인하지 않았습니다.";
 "connectionFailed" = "연결하지 못했습니다. 호스트, 포트, 로그인 정보 및 경로를 확인하세요.";

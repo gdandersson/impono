@@ -163,8 +163,15 @@
 "hostChanged" = "L’empreinte du serveur a changé. Synchronisation arrêtée.";
 "invalidServer" = "Vérifiez l’hôte, le port, le nom d’utilisateur, le mot de passe et le chemin.";
 "serverError" = "Échec de synchronisation. Vérifiez le serveur, les identifiants et les droits du dossier.";
-"serverInfo" = "Indiquez un dossier existant. Impono y crée ou ouvre Impono History.";
+"serverInfo" = "« . » désigne le dossier de départ sur le serveur. Choisissez un dossier parent accessible en écriture pour Impono History.";
 "testConnection" = "Tester la connexion";
 "testingConnection" = "Test de la connexion…";
-"connectionOK" = "Connexion réussie. Le dossier est accessible en lecture.";
+"historyDirectory" = "Impossible d’ouvrir le dossier. Vérifiez le chemin et les droits de lecture.";
+"historyMarker" = "Impono History/key.impono est absent, non valide ou illisible.";
+"createHistoryError" = "Impossible de créer Impono History. Vérifiez si le dossier existe déjà et si vous avez les droits d’écriture.";
+"writeHistoryError" = "Impossible d’écrire dans Impono History.";
+"renameHistoryError" = "Impossible de renommer le fichier temporaire dans Impono History.";
+"archiveVerified" = "Historique et clé vérifiés. Activez la synchronisation pour enregistrer la connexion.";
+"savedKeyHint" = "Une clé de synchronisation est disponible dans le trousseau.";
+"connectionOK" = "Dossier lisible. L’accès en écriture n’a pas été testé.";
 "connectionFailed" = "Échec de la connexion. Vérifiez l’hôte, le port, les identifiants et le chemin.";

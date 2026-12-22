@@ -107,8 +107,12 @@ final class FTPFiles: ServerFiles {
         _ = try command("TYPE I", [200])
         _ = try command("CWD " + profile.path, [250])
         if target == .parent { return }
-        if target == .createHistory { _ = try command("MKD Impono History", [250,257]) }
-        _ = try command("CWD Impono History", [250])
+        if target == .createHistory {
+            do { _ = try command("MKD Impono History", [250,257]) }
+            catch ServerError.connection { throw ServerError.createHistory }
+        }
+        do { _ = try command("CWD Impono History", [250]) }
+        catch ServerError.connection { throw ServerError.historyDirectory }
     }
 
     private func command(_ text: String?, _ codes: [Int]) throws -> String {

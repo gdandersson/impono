@@ -23,11 +23,30 @@ class SSH(asyncssh.SSHServer):
         return (username, password) == ("fixture", "local test")
 
 
+class SFTP(asyncssh.SFTPServer):
+    def open(self, path, pflags, attrs):
+        if path.startswith(b"/No upload/") and path.endswith(b".tmp"):
+            raise asyncssh.SFTPPermissionDenied("Cannot upload")
+        return super().open(path, pflags, attrs)
+
+    def mkdir(self, path, attrs):
+        if not path.startswith(b"/") or path.startswith(b"/Read only/"):
+            raise asyncssh.SFTPPermissionDenied("Cannot create folder")
+        return super().mkdir(path, attrs)
+
+    def rename(self, oldpath, newpath):
+        if newpath.startswith(b"/No rename/"):
+            raise asyncssh.SFTPPermissionDenied("Cannot rename")
+        return super().rename(oldpath, newpath)
+
+
 async def check(root):
     logging.basicConfig(level=logging.ERROR)
     for service in ["FTP", "SFTP"]:
         (root / service / "Test folder").mkdir(parents=True)
         (root / service / "Other").mkdir()
+    for path in ["Read only", "No upload", "No rename"]:
+        (root / "SFTP" / path).mkdir()
     auth = DummyAuthorizer()
     auth.add_user("fixture", "local test", str(root / "FTP"), perm="elradfmw")
     FTPHandler.authorizer = auth
@@ -43,7 +62,7 @@ async def check(root):
     thread.start()
     key = asyncssh.generate_private_key("ssh-ed25519")
     ssh = await asyncssh.create_server(SSH, "127.0.0.1", 0, server_host_keys=[key],
-        sftp_factory=lambda chan: asyncssh.SFTPServer(chan, chroot=str(root / "SFTP")))
+        sftp_factory=lambda chan: SFTP(chan, chroot=str(root / "SFTP")))
     env = dict(os.environ, FTP_PORT=str(ftp.socket.getsockname()[1]), SFTP_PORT=str(ssh.get_port()),
                SFTP_PIN=key.get_fingerprint())
 
@@ -56,6 +75,9 @@ async def check(root):
     try:
         swift = ["swift", "test", "--filter", "ServerTests"]
         await run("create", *swift)
+        assert not (root / "SFTP" / "Read only" / "Impono History").exists()
+        assert not list((root / "SFTP" / "No upload" / "Impono History").iterdir())
+        assert not list((root / "SFTP" / "No rename" / "Impono History").iterdir())
         await run("exchange", "dotnet", "run", "--project", "Windows/Checks", "--", str(root))
         await run("read", *swift)
         for service in ["FTP", "SFTP"]:

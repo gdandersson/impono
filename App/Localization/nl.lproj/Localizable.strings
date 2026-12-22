@@ -163,8 +163,15 @@
 "hostChanged" = "De vingerafdruk is gewijzigd. Synchronisatie gestopt.";
 "invalidServer" = "Controleer host, poort, gebruikersnaam, wachtwoord en pad.";
 "serverError" = "Synchronisatie mislukt. Controleer de server, inloggegevens en maprechten.";
-"serverInfo" = "Kies een bestaande map. Impono maakt of opent hierin Impono History.";
+"serverInfo" = "‘.’ is de startmap op de server. Kies voor Impono History een bovenliggende map met schrijfrechten.";
 "testConnection" = "Verbinding testen";
 "testingConnection" = "Verbinding testen…";
-"connectionOK" = "Verbonden. De map is leesbaar.";
+"historyDirectory" = "Kan de map niet openen. Controleer het pad en de leesrechten.";
+"historyMarker" = "Impono History/key.impono ontbreekt, is ongeldig of is niet leesbaar.";
+"createHistoryError" = "Kan Impono History niet aanmaken. Controleer of de map al bestaat en of je schrijfrechten hebt.";
+"writeHistoryError" = "Kan geen bestanden schrijven in Impono History.";
+"renameHistoryError" = "Kan de naam van het tijdelijke bestand in Impono History niet wijzigen.";
+"archiveVerified" = "Geschiedenis en sleutel gecontroleerd. Schakel synchronisatie in om de verbinding op te slaan.";
+"savedKeyHint" = "Er is een synchronisatiesleutel beschikbaar in Sleutelhanger.";
+"connectionOK" = "Map leesbaar. Schrijfrechten zijn niet getest.";
 "connectionFailed" = "Verbinding mislukt. Controleer host, poort, inloggegevens en pad.";

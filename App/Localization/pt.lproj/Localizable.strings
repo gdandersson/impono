@@ -163,8 +163,15 @@
 "hostChanged" = "A impressão digital do servidor mudou. Sincronização interrompida.";
 "invalidServer" = "Verifique o servidor, a porta, o utilizador, a palavra-passe e o caminho.";
 "serverError" = "Não foi possível sincronizar. Verifique o servidor, as credenciais e as permissões da pasta.";
-"serverInfo" = "Escolha uma pasta existente. O Impono cria ou abre a pasta Impono History no seu interior.";
+"serverInfo" = "“.” é a pasta inicial do servidor. Escolha uma pasta superior com permissão de escrita para Impono History.";
 "testConnection" = "Testar ligação";
 "testingConnection" = "A testar a ligação…";
-"connectionOK" = "Ligação estabelecida. É possível ler a pasta.";
+"historyDirectory" = "Não é possível abrir a pasta. Verifique o caminho e as permissões de leitura.";
+"historyMarker" = "Impono History/key.impono está ausente, é inválido ou não pode ser lido.";
+"createHistoryError" = "Não é possível criar Impono History. Verifique se a pasta já existe e se tem permissão de escrita.";
+"writeHistoryError" = "Não é possível gravar ficheiros em Impono History.";
+"renameHistoryError" = "Não é possível mudar o nome do ficheiro temporário em Impono History.";
+"archiveVerified" = "Histórico e chave verificados. Ative a sincronização para guardar a ligação.";
+"savedKeyHint" = "Existe uma chave de sincronização no Porta-chaves.";
+"connectionOK" = "A pasta pode ser lida. A escrita não foi testada.";
 "connectionFailed" = "Falha na ligação. Verifique o servidor, a porta, as credenciais e o caminho.";

@@ -55,7 +55,9 @@ Sync starts off. In **Settings → Sync**, choose a shared folder or [connect di
 
 If sync is off after an update, open **Settings → Sync** on macOS or iOS. Choose the original service and **Join existing**. When **Use saved sync key from Keychain** is on, Impono can verify your history without displaying or copying the key. If the key is unavailable, enter the original sync key from a connected device. Keep it private.
 
-For SFTP, re-enter the host, port, username, password and original parent directory. Impono appends `Impono History` itself. Verify the server fingerprint, then use **Test connection** to check login and directory access. **Enable sync** checks the existing archive with your key before saving the connection and resuming transfers. A failed join leaves the old key intact. If the history cannot be verified, check the path and original key before trying again. **New history** creates a separate archive.
+For SFTP, re-enter the host, port, username, password and original parent directory. Impono appends `Impono History` itself. Verify the server fingerprint, then use **Test connection** with the saved key to verify the existing history. **Enable sync** checks again before saving the connection and resuming transfers. A failed join leaves the old key intact.
+
+If the original archive is gone and you want to start again from local history, choose **New history**. On macOS and iOS, turn on **Use saved sync key from Keychain** to keep using your original key at a trusted destination. Otherwise Impono generates a new key. Reusing the key cannot restore missing remote files. Enabling sync uploads your saved local history.
 
 On a fresh Mac launch, `open /Applications/Impono.app --args --recover-sftp` opens the SFTP join form. Never put passwords or keys on the command line.
 
@@ -76,7 +78,7 @@ Use **SFTP** for an in-house server or NAS. The clients connect directly to your
 1. Prepare an existing parent directory and a dedicated account with permission to list, create, read, write, rename and delete entries there. Use a separate directory for each independent history.
 2. Select **SFTP** under **Settings → Sync → Service**. Enter the hostname or IP address without a URL scheme, port (22 by default), username, password and parent path. Use `.` for the login directory, or a path such as `/team/clipboard` relative to the server's visible filesystem.
 3. Choose **Read server fingerprint**. Compare the SHA256 fingerprint with a trusted copy from the server administrator. Confirm only if it matches. Impono checks the saved fingerprint before sending the password. A changed fingerprint stops sync. Verify any key rotation before reconnecting.
-4. Choose **Test connection** to sign in and list the parent directory. This optional check works before you have a sync key. It leaves the server unchanged, keeps sync off and does not save credentials. Write and delete permissions and the history key are outside the scope of this test.
+4. Choose **Test connection** to sign in and list the parent directory. For SFTP on macOS and iOS, Impono asks the server to resolve relative paths and displays the resulting parent. The login directory may differ from the account’s home directory. With **Join existing** and a valid-length key, the Apple apps check the history directory and authenticate `key.impono` instead. Testing is read-only. It leaves sync off and does not save credentials or test write access.
 5. Select **New history** on the first device and enable sync. Impono creates `Impono History` inside the parent. On every other device select **Join existing**, use the same parent and enter the sync key from the first device. The sync key is separate from the server password. Keep a private backup of the key.
 6. To change the server or password, copy the sync key securely, disconnect and rejoin. Disconnecting removes the saved server profile on that device and leaves the remote history intact.
 

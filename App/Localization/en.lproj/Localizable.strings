@@ -163,8 +163,15 @@
 "hostChanged" = "Server fingerprint changed. Sync stopped.";
 "invalidServer" = "Check the host, port, username, password and path.";
 "serverError" = "Cannot sync. Check the server, login and path permissions.";
-"serverInfo" = "Use an existing parent directory. Impono creates or joins Impono History inside it.";
+"serverInfo" = "“.” is the server’s starting folder. Choose a writable parent for Impono History.";
 "testConnection" = "Test connection";
 "testingConnection" = "Testing connection…";
-"connectionOK" = "Connected. The folder is readable.";
+"historyDirectory" = "Cannot open the folder. Check the path and read access.";
+"historyMarker" = "Impono History/key.impono is missing, invalid or unreadable.";
+"createHistoryError" = "Cannot create Impono History. Check for an existing folder and write access.";
+"writeHistoryError" = "Cannot write files in Impono History.";
+"renameHistoryError" = "Cannot rename the temporary file in Impono History.";
+"archiveVerified" = "History and key verified. Enable sync to save the connection.";
+"savedKeyHint" = "A sync key is available in Keychain.";
+"connectionOK" = "Parent folder readable. Write access hasn’t been tested.";
 "connectionFailed" = "Connection failed. Check the host, port, login and path.";

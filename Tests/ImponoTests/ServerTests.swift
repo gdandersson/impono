@@ -45,12 +45,41 @@ final class ServerTests: XCTestCase {
             }
             try await profile.testConnection()
             if phase == "create" {
+                if service == "SFTP" {
+                    var login = profile
+                    login.path = "."
+                    let parent = try await login.testConnection()
+                    XCTAssertEqual(parent, "/")
+                    try await login.prepare(key: secret, joining: false)
+                    try await login.testConnection(joiningWith: secret)
+                    for (path, step) in [("/Read only", Message.createHistoryError),
+                                         ("/No upload", .writeHistoryError), ("/No rename", .renameHistoryError)] {
+                        login.path = path
+                        try await login.testConnection()
+                        do {
+                            try await login.prepare(key: secret, joining: false)
+                            XCTFail("Unexpectedly created a history")
+                        } catch let failure as SFTPFailure {
+                            XCTAssertEqual(failure.step, step)
+                            XCTAssertEqual(failure.path, path + "/Impono History")
+                            XCTAssertEqual(failure.status, 3)
+                        }
+                    }
+                }
+                do {
+                    try await profile.testConnection(joiningWith: secret)
+                    XCTFail("Connection test accepted a missing history")
+                } catch ServerError.historyDirectory {} catch let failure as SFTPFailure {
+                    XCTAssertEqual(failure.step, .historyDirectory)
+                }
                 var invalid = profile
                 invalid.path = "/Not present"
                 do {
                     try await invalid.testConnection()
                     XCTFail("Connection test accepted a missing directory")
-                } catch ServerError.connection {}
+                } catch ServerError.connection {} catch let failure as SFTPFailure {
+                    XCTAssertEqual(failure.step, .historyDirectory)
+                }
                 invalid = profile
                 invalid.password = "invalid fixture password"
                 do {
@@ -65,7 +94,14 @@ final class ServerTests: XCTestCase {
                 do {
                     try await profile.prepare(key: Keys.random(), joining: false)
                     XCTFail("Existing history was overwritten")
-                } catch ServerError.connection {}
+                } catch ServerError.createHistory {} catch let failure as SFTPFailure {
+                    XCTAssertEqual(failure.step, .createHistoryError)
+                }
+                try await profile.testConnection(joiningWith: secret)
+                do {
+                    try await profile.testConnection(joiningWith: Keys.random())
+                    XCTFail("Connection test accepted a wrong key")
+                } catch StorageError.wrongKey {}
                 for text in ["Swift 🌱", "Delete me"] {
                     _ = try await vault.insert(Clip(source: "Swift", kind: .text, text: text,
                                                    items: [["public.utf8-plain-text": Data(text.utf8),

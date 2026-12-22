@@ -163,8 +163,15 @@
 "hostChanged" = "服务器指纹已更改，已停止同步。";
 "invalidServer" = "请检查主机、端口、用户名、密码和路径。";
 "serverError" = "无法同步。请检查服务器、登录凭据和文件夹权限。";
-"serverInfo" = "请选择现有文件夹。Impono 将在其中创建或打开 Impono History。";
+"serverInfo" = "“.” 表示登录服务器时的初始文件夹。请为 Impono History 选择可写的父文件夹。";
 "testConnection" = "测试连接";
 "testingConnection" = "正在测试连接…";
-"connectionOK" = "已连接。可以读取文件夹。";
+"historyDirectory" = "无法打开文件夹。请检查路径和读取权限。";
+"historyMarker" = "Impono History/key.impono 缺失、无效或无法读取。";
+"createHistoryError" = "无法创建 Impono History。请检查文件夹是否已存在，以及你是否有写入权限。";
+"writeHistoryError" = "无法在 Impono History 中写入文件。";
+"renameHistoryError" = "无法重命名 Impono History 中的临时文件。";
+"archiveVerified" = "已验证历史记录和密钥。启用同步以保存连接。";
+"savedKeyHint" = "钥匙串中有可用的同步密钥。";
+"connectionOK" = "文件夹可读。尚未测试写入权限。";
 "connectionFailed" = "连接失败。请检查主机、端口、登录凭据和路径。";

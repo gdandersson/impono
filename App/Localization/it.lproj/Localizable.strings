@@ -163,8 +163,15 @@
 "hostChanged" = "L’impronta del server è cambiata. Sincronizzazione interrotta.";
 "invalidServer" = "Controlla host, porta, nome utente, password e percorso.";
 "serverError" = "Sincronizzazione non riuscita. Controlla server, credenziali e permessi della cartella.";
-"serverInfo" = "Scegli una cartella esistente. Impono crea o apre Impono History al suo interno.";
+"serverInfo" = "“.” indica la cartella iniziale sul server. Scegli una cartella superiore scrivibile per Impono History.";
 "testConnection" = "Verifica connessione";
 "testingConnection" = "Verifica della connessione…";
-"connectionOK" = "Connessione riuscita. La cartella è leggibile.";
+"historyDirectory" = "Impossibile aprire la cartella. Verifica il percorso e i permessi di lettura.";
+"historyMarker" = "Impono History/key.impono è assente, non valido o illeggibile.";
+"createHistoryError" = "Impossibile creare Impono History. Verifica se la cartella esiste già e se hai i permessi di scrittura.";
+"writeHistoryError" = "Impossibile scrivere file in Impono History.";
+"renameHistoryError" = "Impossibile rinominare il file temporaneo in Impono History.";
+"archiveVerified" = "Cronologia e chiave verificate. Attiva la sincronizzazione per salvare la connessione.";
+"savedKeyHint" = "Nel portachiavi è disponibile una chiave di sincronizzazione.";
+"connectionOK" = "Cartella leggibile. Accesso in scrittura non verificato.";
 "connectionFailed" = "Connessione non riuscita. Controlla host, porta, credenziali e percorso.";

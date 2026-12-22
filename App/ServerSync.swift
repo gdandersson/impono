@@ -2,11 +2,16 @@ import Foundation
 
 enum ServerError: LocalizedError {
     case connection, changed, invalid
+    case historyDirectory, historyMarker, createHistory, writeHistory
     var errorDescription: String? {
         switch self {
         case .connection: tr(.serverError)
         case .changed: tr(.hostChanged)
         case .invalid: tr(.invalidServer)
+        case .historyDirectory: tr(.historyDirectory)
+        case .historyMarker: tr(.historyMarker)
+        case .createHistory: tr(.createHistoryError)
+        case .writeHistory: tr(.writeHistoryError)
         }
     }
 }
@@ -23,8 +28,6 @@ struct ServerProfile: Codable, Sendable {
     var password = ""
     var path = "."
     var fingerprint = ""
-
-    var directory: String { (path.hasSuffix("/") ? path : path + "/") + "Impono History" }
 
     var endpointValid: Bool {
         !host.isEmpty && !host.contains(where: { $0.isWhitespace || $0.isNewline || "/@?#\\\0".contains($0) })
@@ -45,24 +48,47 @@ struct ServerProfile: Codable, Sendable {
         return try SFTPFiles(self, target: directory)
     }
 
-    // Test the configured parent even before a history or sync key exists.
-    func testConnection() async throws {
-        _ = try connect(.parent).list()
+    // A read-only parent test never claims that history creation will work.
+    // Joining with a key checks the very same marker as Enable sync.
+    @discardableResult
+    func testConnection(joiningWith key: Data? = nil) async throws -> String? {
+        let files = try connect(key == nil ? .parent : .existingHistory)
+        if let key {
+            try validateHistory(files, key: key)
+        } else {
+            _ = try files.list()
+        }
+        return (files as? SFTPFiles)?.parent
+    }
+
+    private func validateHistory(_ files: any ServerFiles, key: Data) throws {
+        let names: Set<String>
+        do { names = try files.list() }
+        catch ServerError.connection { throw ServerError.historyDirectory }
+        guard names.contains("key.impono") else { throw ServerError.historyMarker }
+        let marker: Data
+        do { marker = try files.read("key.impono", limit: 28) }
+        catch ServerError.connection { throw ServerError.historyMarker }
+        guard marker.count == 28 else { throw ServerError.historyMarker }
+        let root = try Self.temporaryDirectory()
+        defer { try? FileManager.default.removeItem(at: root) }
+        try marker.write(to: root.appendingPathComponent("key.impono"))
+        _ = try Archive(root, secret: key, create: false)
     }
 
     func prepare(key: Data, joining: Bool) async throws {
         guard key.count == 32 else { throw StorageError.wrongKey }
-        let files = try connect(joining ? .existingHistory : .createHistory)
+        if joining {
+            try validateHistory(connect(.existingHistory), key: key)
+            return
+        }
         let root = try Self.temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
-        let sentinel = root.appendingPathComponent("key.impono")
-        if joining {
-            try files.read("key.impono", limit: 28).write(to: sentinel)
-            _ = try Archive(root, secret: key, create: false)
-        } else {
-            _ = try Archive(root, secret: key)
-            try files.publish("key.impono", data: Data(contentsOf: sentinel))
-        }
+        _ = try Archive(root, secret: key)
+        let data = try Data(contentsOf: root.appendingPathComponent("key.impono"))
+        let files = try connect(.createHistory)
+        do { try files.publish("key.impono", data: data) }
+        catch ServerError.connection { throw ServerError.writeHistory }
     }
 
     private static func temporaryDirectory() throws -> URL {

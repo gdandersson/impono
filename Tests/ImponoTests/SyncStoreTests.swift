@@ -76,6 +76,21 @@ final class SyncStoreTests: XCTestCase {
         XCTAssertEqual(try fixture.store.savedKey(), fixture.key)
     }
 
+    func testNewHistoryOnlyReusesSavedKeyWhenRequested() {
+        let saved = Data(0..<32)
+        var setup = SyncSetup()
+        setup.offer(saved)
+        setup.joining = false
+        XCTAssertNil(setup.joinKey)
+        XCTAssertNotNil(setup.secret())
+        XCTAssertNotEqual(setup.secret(), saved)
+        setup.reuseForCreation = true
+        XCTAssertEqual(setup.secret(), saved)
+        setup.offer(saved)
+        XCTAssertFalse(setup.reuseForCreation)
+        XCTAssertEqual(setup.joinKey, saved)
+    }
+
     func testFailedJoinAndFailedCreateKeepOriginalKey() async throws {
         for joining in [true, false] {
             let fixture = Fixture()

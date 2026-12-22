@@ -89,7 +89,7 @@ struct MobilePreferences: View {
                 Button(tr(.disconnect), role: .destructive) { model.disconnect() }
             } else {
                 Picker(tr(.service), selection: $service) {
-                    ForEach(["iCloud Drive", "Google Drive", "OneDrive", tr(.other)], id: \.self) { Text($0) }
+                    ForEach(["iCloud Drive", "Google Drive", "OneDrive", tr(.other), "SFTP", "FTP"], id: \.self) { Text($0) }
                 }
                 Picker(tr(.setup), selection: $joining) {
                     Text(tr(.create)).tag(false)
@@ -98,16 +98,25 @@ struct MobilePreferences: View {
                 if joining {
                     SecureField(tr(.enterKey), text: $key).textInputAutocapitalization(.never).autocorrectionDisabled()
                 }
-                Text(tr(.folderInfo)).font(.footnote)
-                Button(tr(.choose)) { choosing = true }.disabled(joining && key.isEmpty)
-                    .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
-                        if case let .success(url) = result {
-                            Task {
-                                await model.connect(url, provider: service, joining: joining, input: key)
-                                key = ""
+                if service == "FTP" || service == "SFTP" {
+                    ServerForm(service: service, joining: joining, key: $key) { server, secret in
+                        Task {
+                            await model.connect(server, key: secret, joining: joining)
+                            if model.folder != nil { key = "" }
+                        }
+                    }.id(service)
+                } else {
+                    Text(tr(.folderInfo)).font(.footnote)
+                    Button(tr(.choose)) { choosing = true }.disabled(joining && key.isEmpty)
+                        .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in
+                            if case let .success(url) = result {
+                                Task {
+                                    await model.connect(url, provider: service, joining: joining, input: key)
+                                    key = ""
+                                }
                             }
                         }
-                    }
+                }
             }
         }.disabled(model.busy)
     }

@@ -149,3 +149,20 @@
 "versionBuild" = "版本 %@（組建編號 %@）";
 "saveClipboard" = "從剪貼板儲存";
 "mobileTip" = "點一下項目即可拷貝，然後在其他 App 中貼上。按住可查看更多選項。";
+
+"host" = "主機";
+"port" = "連接埠";
+"username" = "使用者名稱";
+"password" = "密碼";
+"path" = "上層檔案夾路徑";
+"ftpWarning" = "我接受 FTP 以明文傳送登入資訊。";
+"readHostKey" = "取得伺服器指紋";
+"verifyHostKey" = "我已向伺服器管理員核對此指紋。";
+"hostChanged" = "伺服器指紋已變更，同步已停止。";
+"invalidServer" = "請檢查主機、連接埠、使用者名稱、密碼與路徑。";
+"serverError" = "無法同步。請檢查伺服器、登入資訊與檔案夾權限。";
+"serverInfo" = "請指定現有檔案夾。Impono 會在其中建立或開啟 Impono History。";
+"testConnection" = "測試連線";
+"testingConnection" = "正在測試連線…";
+"connectionOK" = "已連線。可以讀取檔案夾。";
+"connectionFailed" = "連線失敗。請檢查主機、連接埠、登入資訊和路徑。";

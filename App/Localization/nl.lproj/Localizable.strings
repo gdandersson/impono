@@ -149,3 +149,20 @@
 "versionBuild" = "Versie %@ (build %@)";
 "saveClipboard" = "Bewaar van klembord";
 "mobileTip" = "Tik op een fragment om het te kopiëren en plak het in een andere app. Houd ingedrukt voor meer opties.";
+
+"host" = "Host";
+"port" = "Poort";
+"username" = "Gebruikersnaam";
+"password" = "Wachtwoord";
+"path" = "Pad naar bovenliggende map";
+"ftpWarning" = "Ik accepteer dat FTP mijn inloggegevens onversleuteld verzendt.";
+"readHostKey" = "Vingerafdruk van server ophalen";
+"verifyHostKey" = "Ik heb de vingerafdruk gecontroleerd bij de serverbeheerder.";
+"hostChanged" = "De vingerafdruk is gewijzigd. Synchronisatie gestopt.";
+"invalidServer" = "Controleer host, poort, gebruikersnaam, wachtwoord en pad.";
+"serverError" = "Synchronisatie mislukt. Controleer de server, inloggegevens en maprechten.";
+"serverInfo" = "Kies een bestaande map. Impono maakt of opent hierin Impono History.";
+"testConnection" = "Verbinding testen";
+"testingConnection" = "Verbinding testen…";
+"connectionOK" = "Verbonden. De map is leesbaar.";
+"connectionFailed" = "Verbinding mislukt. Controleer host, poort, inloggegevens en pad.";

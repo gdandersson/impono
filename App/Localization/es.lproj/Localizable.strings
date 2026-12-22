@@ -149,3 +149,20 @@
 "versionBuild" = "Versión %@ (compilación %@)";
 "saveClipboard" = "Guardar del portapapeles";
 "mobileTip" = "Toca un elemento para copiarlo y pégalo en otra app. Mantén pulsado para ver más opciones.";
+
+"host" = "Servidor";
+"port" = "Puerto";
+"username" = "Usuario";
+"password" = "Contraseña";
+"path" = "Ruta de la carpeta principal";
+"ftpWarning" = "Acepto que FTP envíe mis credenciales sin cifrar.";
+"readHostKey" = "Obtener huella del servidor";
+"verifyHostKey" = "He verificado la huella con el administrador del servidor.";
+"hostChanged" = "La huella del servidor ha cambiado. Sincronización detenida.";
+"invalidServer" = "Revisa el servidor, el puerto, el usuario, la contraseña y la ruta.";
+"serverError" = "No se puede sincronizar. Revisa el servidor, las credenciales y los permisos de la carpeta.";
+"serverInfo" = "Elige una carpeta existente. Impono creará o abrirá Impono History en ella.";
+"testConnection" = "Probar conexión";
+"testingConnection" = "Probando la conexión…";
+"connectionOK" = "Conexión establecida. Se puede leer la carpeta.";
+"connectionFailed" = "Error de conexión. Revisa el servidor, el puerto, las credenciales y la ruta.";

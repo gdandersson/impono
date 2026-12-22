@@ -26,6 +26,9 @@ enum AppLanguage {
 }
 
 enum Message: String, CaseIterable {
+    case host, port, username, password, path, ftpWarning, readHostKey, verifyHostKey
+    case hostChanged, invalidServer, serverError, serverInfo
+    case testConnection, testingConnection, connectionOK, connectionFailed
     case saveClipboard, mobileTip
     case about, aboutCredit, versionBuild, language, systemLanguage, pasteDenied, replaceApp, showApp
     case edit, cut, copy, paste, selectAll, quit, recording, inactive, unlock, show, lock, resume, pause, issue, settings, setupApp, copied

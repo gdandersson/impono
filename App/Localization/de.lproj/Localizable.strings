@@ -149,3 +149,20 @@
 "versionBuild" = "Version %@ (Build %@)";
 "saveClipboard" = "Aus Zwischenablage sichern";
 "mobileTip" = "Tippe zum Kopieren auf einen Eintrag und füge ihn in einer anderen App ein. Halte ihn für weitere Optionen gedrückt.";
+
+"host" = "Host";
+"port" = "Port";
+"username" = "Benutzername";
+"password" = "Passwort";
+"path" = "Pfad zum übergeordneten Ordner";
+"ftpWarning" = "Ich akzeptiere, dass FTP meine Anmeldedaten im Klartext sendet.";
+"readHostKey" = "Serverfingerabdruck abrufen";
+"verifyHostKey" = "Ich habe den Fingerabdruck mit der Serververwaltung abgeglichen.";
+"hostChanged" = "Serverfingerabdruck geändert. Synchronisierung gestoppt.";
+"invalidServer" = "Prüfe Host, Port, Benutzername, Passwort und Pfad.";
+"serverError" = "Synchronisierung fehlgeschlagen. Prüfe Server, Anmeldung und Ordnerrechte.";
+"serverInfo" = "Wähle einen vorhandenen Ordner. Impono erstellt oder öffnet darin Impono History.";
+"testConnection" = "Verbindung testen";
+"testingConnection" = "Verbindung wird getestet…";
+"connectionOK" = "Verbunden. Der Ordner ist lesbar.";
+"connectionFailed" = "Verbindung fehlgeschlagen. Prüfe Host, Port, Anmeldedaten und Pfad.";

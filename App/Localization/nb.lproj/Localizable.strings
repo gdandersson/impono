@@ -149,3 +149,20 @@
 "versionBuild" = "Versjon %@ (bygg %@)";
 "saveClipboard" = "Lagre fra utklippstavlen";
 "mobileTip" = "Trykk på et utklipp for å kopiere det, og lim det inn i en annen app. Hold inne for flere valg.";
+
+"host" = "Vert";
+"port" = "Port";
+"username" = "Brukernavn";
+"password" = "Passord";
+"path" = "Sti til overordnet mappe";
+"ftpWarning" = "Jeg godtar at FTP sender innloggingsopplysningene mine i klartekst.";
+"readHostKey" = "Hent serverens fingeravtrykk";
+"verifyHostKey" = "Jeg har bekreftet fingeravtrykket med serveradministratoren.";
+"hostChanged" = "Serverens fingeravtrykk er endret. Synkroniseringen er stoppet.";
+"invalidServer" = "Kontroller vert, port, brukernavn, passord og sti.";
+"serverError" = "Kan ikke synkronisere. Kontroller server, pålogging og mappetilgang.";
+"serverInfo" = "Velg en eksisterende mappe. Impono oppretter eller åpner Impono History i den.";
+"testConnection" = "Test tilkoblingen";
+"testingConnection" = "Tester tilkoblingen…";
+"connectionOK" = "Tilkoblet. Mappen kan leses.";
+"connectionFailed" = "Tilkoblingen mislyktes. Kontroller vert, port, påloggingsinformasjon og sti.";

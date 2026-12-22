@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Разблокировать историю Impono";
+"NSLocalNetworkUsageDescription" = "Синхронизация зашифрованной истории буфера обмена с выбранным сервером в локальной сети.";

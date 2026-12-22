@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Imponoの履歴のロックを解除";
+"NSLocalNetworkUsageDescription" = "暗号化したクリップボード履歴をローカルネットワーク上の指定のサーバと同期します。";

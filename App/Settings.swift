@@ -294,14 +294,15 @@ struct SyncSettings: View {
                 } else {
                     Button(tr(.showKey)) { reveal = true }
                 }
-            }
+            }.onAppear { key = "" }
         } else {
             Section(tr(.syncOff)) {
                 Picker(tr(.service), selection: $provider) {
-                    ForEach(["iCloud Drive", "Google Drive", "Other folder"], id: \.self) { Text($0 == "Other folder" ? tr(.other) : $0) }
+                    ForEach(["iCloud Drive", "Google Drive", "Other folder", "SFTP", "FTP"], id: \.self) { Text($0 == "Other folder" ? tr(.other) : $0) }
                 }
-                Text(tr(.folderInfo))
-                    .font(.callout).foregroundStyle(.secondary)
+                if provider != "FTP" && provider != "SFTP" {
+                    Text(tr(.folderInfo)).font(.callout).foregroundStyle(.secondary)
+                }
                 Picker(tr(.setup), selection: $joining) {
                     Text(tr(.create)).tag(false)
                     Text(tr(.join)).tag(true)
@@ -311,19 +312,26 @@ struct SyncSettings: View {
             Section {
                 Text(tr(.syncInfo))
                     .font(.callout).foregroundStyle(.secondary)
-                Button(tr(.choose)) {
-                    let panel = NSOpenPanel()
-                    panel.canChooseDirectories = true
-                    panel.canChooseFiles = false
-                    panel.canCreateDirectories = true
-                    panel.prompt = tr(.enableSync)
-                    panel.message = tr(.parent)
-                    if panel.runModal() == .OK, let url = panel.url {
-                        let secret = joining ? Data(base64Encoded: key) : Keys.random()
-                        if let secret { model.configure(url, provider: provider, key: secret, joining: joining) }
-                        key = ""
-                    }
-                }.disabled(model.preparing || (joining && Data(base64Encoded: key)?.count != 32))
+                if provider == "FTP" || provider == "SFTP" {
+                    ServerForm(service: provider, joining: joining, key: $key) { server, secret in
+                        model.configure(server, key: secret, joining: joining)
+                    }.id(provider).disabled(model.preparing)
+                    if model.preparing { ProgressView() }
+                } else {
+                    Button(tr(.choose)) {
+                        let panel = NSOpenPanel()
+                        panel.canChooseDirectories = true
+                        panel.canChooseFiles = false
+                        panel.canCreateDirectories = true
+                        panel.prompt = tr(.enableSync)
+                        panel.message = tr(.parent)
+                        if panel.runModal() == .OK, let url = panel.url {
+                            let secret = joining ? Data(base64Encoded: key) : Keys.random()
+                            if let secret { model.configure(url, provider: provider, key: secret, joining: joining) }
+                            key = ""
+                        }
+                    }.disabled(model.preparing || (joining && Data(base64Encoded: key)?.count != 32))
+                }
             }
         }
     }

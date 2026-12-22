@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "解锁 Impono 剪贴板历史记录";
+"NSLocalNetworkUsageDescription" = "与所选的局域网服务器同步加密的剪贴板历史记录。";

@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Ontgrendel je Impono-geschiedenis";
+"NSLocalNetworkUsageDescription" = "Synchroniseer versleutelde klembordgeschiedenis met de gekozen server in het lokale netwerk.";

@@ -64,6 +64,20 @@ public sealed class Archive
 {
     readonly string root;
     readonly byte[] key;
+    readonly ServerFiles? server;
+    readonly HashSet<string>? names;
+
+    internal Archive(ServerFiles serverFiles, byte[] secret, bool create)
+    {
+        if (secret.Length != 32) throw new CryptographicException();
+        server = serverFiles;
+        root = "";
+        key = secret;
+        names = create ? [] : server.List();
+        if (create) Seal("key.impono", []);
+        else if (names.Contains("key.impono")) Open("key.impono");
+        else throw new DirectoryNotFoundException();
+    }
     public Archive(string directory, byte[] secret, bool create)
     {
         if (secret.Length != 32) throw new CryptographicException();
@@ -82,7 +96,9 @@ public sealed class Archive
     }
 
     static string Name(Guid id, bool removed = false) => id.ToString("D").ToUpperInvariant() + (removed ? ".removed" : ".clip");
-    public HashSet<Guid> Ids(bool removed = false) => Directory.EnumerateFiles(root, removed ? "*.removed" : "*.clip")
+    public HashSet<Guid> Ids(bool removed = false) => (names == null
+        ? Directory.EnumerateFiles(root, removed ? "*.removed" : "*.clip")
+        : names.Where(n => n.EndsWith(removed ? ".removed" : ".clip", StringComparison.Ordinal)))
         .Select(p => Path.GetFileNameWithoutExtension(p)).Where(s => Guid.TryParseExact(s, "D", out _)).Select(Guid.Parse).ToHashSet();
 
     void Seal(string name, byte[] content)
@@ -91,6 +107,12 @@ public sealed class Archive
         RandomNumberGenerator.Fill(bytes.AsSpan(0,12));
         using var aes = new AesGcm(key, 16);
         aes.Encrypt(bytes.AsSpan(0,12), content, bytes.AsSpan(12,content.Length), bytes.AsSpan(12 + content.Length), Encoding.UTF8.GetBytes(name));
+        if (server != null)
+        {
+            server.Publish(name,bytes);
+            names!.Add(name);
+            return;
+        }
         var pending = Path.Combine(root, Guid.NewGuid() + ".tmp");
         try
         {
@@ -100,11 +122,16 @@ public sealed class Archive
         finally { File.Delete(pending); }
     }
 
-    byte[] Open(string name)
+    byte[] ReadLocal(string name)
     {
         var file = new FileInfo(Path.Combine(root,name));
         if (file.LinkTarget != null || file.Length is < 28 or > 167772160) throw new InvalidDataException();
-        var data = File.ReadAllBytes(file.FullName);
+        return File.ReadAllBytes(file.FullName);
+    }
+
+    byte[] Open(string name)
+    {
+        var data = server?.Read(name) ?? ReadLocal(name);
         var output = new byte[data.Length - 28];
         using var aes = new AesGcm(key, 16);
         aes.Decrypt(data.AsSpan(0,12), data.AsSpan(12,output.Length), data.AsSpan(12+output.Length), output, Encoding.UTF8.GetBytes(name));
@@ -121,9 +148,10 @@ public sealed class Archive
     public void Remove(Guid id)
     {
         var marker = Name(id, true);
-        if (!File.Exists(Path.Combine(root,marker))) Seal(marker, []);
+        if (!(names?.Contains(marker) ?? File.Exists(Path.Combine(root,marker)))) Seal(marker, []);
         else Open(marker);
-        File.Delete(Path.Combine(root,Name(id)));
+        if (server == null) File.Delete(Path.Combine(root,Name(id)));
+        else if (names!.Remove(Name(id))) server.Delete(Name(id));
     }
 
     public List<Clip> Merge(Archive? remote, int days)

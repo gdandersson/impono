@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Odemknout historii v Impono";
+"NSLocalNetworkUsageDescription" = "Synchronizace šifrované historie schránky s vybraným serverem v místní síti.";

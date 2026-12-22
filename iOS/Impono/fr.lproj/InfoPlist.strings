@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Déverrouiller l’historique d’Impono";
+"NSLocalNetworkUsageDescription" = "Synchroniser l’historique chiffré du presse-papiers avec le serveur choisi sur le réseau local.";

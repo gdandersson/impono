@@ -160,18 +160,21 @@ public sealed partial class Shelf : Window
         try
         {
             var folder = prefs.Folder;
+            var server = prefs.ReadServer();
             var key = prefs.SyncKey;
             int days = prefs.Days;
-            if (folder != null && key != null)
+            if ((folder != null || server != null) && key != null)
             {
                 syncState = T("syncing");
-                clips = await Task.Run(() => local.Merge(new Archive(folder,Preferences.Unprotect(key),false),days));
+                clips = await Task.Run(() => server != null
+                    ? server.Sync(local,Preferences.Unprotect(key),days)
+                    : local.Merge(new Archive(folder!,Preferences.Unprotect(key),false),days));
                 syncState = T("synced").Replace("%@",DateTime.Now.ToString("t",Locale));
             }
             else clips = await Task.Run(() => local.Merge(null,days));
         }
-        catch (Exception) {
-            syncState = T("invalidFile");
+        catch (Exception error) {
+            syncState = T(error is HostChangedException ? "hostChanged" : prefs.Server != null ? "serverError" : "invalidFile");
             try { clips = await Task.Run(() => local.Merge(null,prefs.Days)); }
             catch (Exception) { Notify(syncState); }
         }

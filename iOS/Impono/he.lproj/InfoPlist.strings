@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "ביטול נעילת היסטוריית הלוח של Impono";
+"NSLocalNetworkUsageDescription" = "סנכרון היסטוריית הלוח המוצפנת עם השרת שנבחר ברשת המקומית.";

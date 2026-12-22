@@ -31,15 +31,26 @@ enum Keys {
     }
 
     static func read(_ name: String) throws -> Data? {
+        let data = try value(name)
+        guard data == nil || data?.count == 32 else { throw StorageError.missingKey }
+        return data
+    }
+
+    static func value(_ name: String) throws -> Data? {
         var request = query(name)
         request[kSecReturnData as String] = true
         var item: CFTypeRef?
         let status = SecItemCopyMatching(request as CFDictionary, &item)
         if status == errSecItemNotFound { return nil }
-        guard status == errSecSuccess, let data = item as? Data, data.count == 32 else {
+        guard status == errSecSuccess, let data = item as? Data else {
             throw StorageError.keychain(status)
         }
         return data
+    }
+
+    static func forget(_ name: String) throws {
+        let status = SecItemDelete(query(name) as CFDictionary)
+        guard status == errSecSuccess || status == errSecItemNotFound else { throw StorageError.keychain(status) }
     }
 
     static func save(_ data: Data, as name: String) throws {
@@ -57,6 +68,14 @@ struct Folder: Codable, Sendable {
     let provider: String
     let bookmark: Data
     let name: String
+    var credential: String?
+
+    init(provider: String, name: String, credential: String) {
+        self.provider = provider
+        self.name = name
+        self.credential = credential
+        bookmark = Data()
+    }
 
     init(provider: String, url: URL) throws {
         self.provider = provider
@@ -252,11 +271,15 @@ actor Vault {
     }
 
     // Immutable IDs make retries idempotent. Deletions win over stale offline replicas.
-    func merge(_ remote: Archive, days: Int) throws -> Snapshot {
+    func localIndex() throws -> (active: Set<UUID>, deleted: Set<UUID>) {
+        (Set(rows.keys), try local().ids(deleted: true))
+    }
+
+    func merge(_ remote: Archive, days: Int, listedIDs: Set<UUID>? = nil) throws -> Snapshot {
         let store = try local()
         let removed = try store.ids(deleted: true)
         let remoteRemoved = try remote.ids(deleted: true)
-        let remoteIDs = try remote.ids()
+        let remoteIDs = try listedIDs ?? remote.ids()
         for id in remoteRemoved.intersection(Set(rows.keys).union(remoteIDs)) {
             try Task.checkCancellation()
             _ = try remote.open(remote.url(id, deleted: true))

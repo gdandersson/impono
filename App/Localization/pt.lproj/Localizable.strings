@@ -149,3 +149,20 @@
 "versionBuild" = "Versão %@ (compilação %@)";
 "saveClipboard" = "Guardar da área de transferência";
 "mobileTip" = "Toque num item para o copiar e cole-o noutra aplicação. Mantenha premido para mais opções.";
+
+"host" = "Servidor";
+"port" = "Porta";
+"username" = "Nome de utilizador";
+"password" = "Palavra-passe";
+"path" = "Caminho da pasta principal";
+"ftpWarning" = "Aceito que o FTP envie as credenciais sem encriptação.";
+"readHostKey" = "Obter impressão digital do servidor";
+"verifyHostKey" = "Confirmei a impressão digital com o administrador do servidor.";
+"hostChanged" = "A impressão digital do servidor mudou. Sincronização interrompida.";
+"invalidServer" = "Verifique o servidor, a porta, o utilizador, a palavra-passe e o caminho.";
+"serverError" = "Não foi possível sincronizar. Verifique o servidor, as credenciais e as permissões da pasta.";
+"serverInfo" = "Escolha uma pasta existente. O Impono cria ou abre a pasta Impono History no seu interior.";
+"testConnection" = "Testar ligação";
+"testingConnection" = "A testar a ligação…";
+"connectionOK" = "Ligação estabelecida. É possível ler a pasta.";
+"connectionFailed" = "Falha na ligação. Verifique o servidor, a porta, as credenciais e o caminho.";

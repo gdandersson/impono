@@ -1,0 +1,97 @@
+import XCTest
+import ImponoCore
+@testable import Impono
+
+final class ServerTests: XCTestCase {
+    func testValidationAndLegacySettings() throws {
+        var config = ServerProfile(service: "FTP", host: "nas.local", port: "21", username: "test", password: "p")
+        XCTAssertTrue(config.valid)
+        config.path = "/vault/../other"
+        XCTAssertFalse(config.valid)
+        config.path = "/vault"
+        config.username = "test\r\nNOOP"
+        XCTAssertFalse(config.valid)
+        config.username = "test"
+        config.port = "65536"
+        XCTAssertFalse(config.valid)
+        config.port = "22"
+        config.service = "SFTP"
+        XCTAssertFalse(config.valid)
+        let old = Data(#"{"name":"Cloud","bookmark":"AA==","provider":"iCloud Drive"}"#.utf8)
+        XCTAssertNil(try JSONDecoder().decode(Folder.self, from: old).credential)
+    }
+
+    func testLoopbackServers() async throws {
+        let env = ProcessInfo.processInfo.environment
+        guard let phase = env["IMPONO_SERVER_TEST"] else { throw XCTSkip("Use Scripts/check-servers.py") }
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let secret = Data(0..<32)
+        for service in ["FTP", "SFTP"] {
+            var profile = ServerProfile(service: service, host: "127.0.0.1", port: try XCTUnwrap(env[service + "_PORT"]),
+                                        username: "fixture", password: "local test", path: "/Test folder")
+            if service == "SFTP" {
+                profile.fingerprint = "SHA256:incorrect"
+                do {
+                    try await profile.testConnection()
+                    XCTFail("Connection test trusted an unexpected host key")
+                } catch ServerError.changed {}
+                do {
+                    try await profile.prepare(key: secret, joining: true)
+                    XCTFail("Unverified host accepted")
+                } catch ServerError.changed {}
+                profile.fingerprint = try await SFTPFiles.fingerprint(profile)
+                XCTAssertEqual(profile.fingerprint, env["SFTP_PIN"])
+            }
+            try await profile.testConnection()
+            if phase == "create" {
+                var invalid = profile
+                invalid.path = "/Not present"
+                do {
+                    try await invalid.testConnection()
+                    XCTFail("Connection test accepted a missing directory")
+                } catch ServerError.connection {}
+                invalid = profile
+                invalid.password = "invalid fixture password"
+                do {
+                    try await invalid.testConnection()
+                    XCTFail("Connection test accepted invalid credentials")
+                } catch ServerError.connection {}
+            }
+            let vault = Vault()
+            _ = try await vault.initialize(Archive(root.appendingPathComponent(service), secret: Keys.random()), days: 30)
+            if phase == "create" {
+                try await profile.prepare(key: secret, joining: false)
+                do {
+                    try await profile.prepare(key: Keys.random(), joining: false)
+                    XCTFail("Existing history was overwritten")
+                } catch ServerError.connection {}
+                for text in ["Swift 🌱", "Delete me"] {
+                    _ = try await vault.insert(Clip(source: "Swift", kind: .text, text: text,
+                                                   items: [["public.utf8-plain-text": Data(text.utf8),
+                                                            "public.rtf": Data(repeating: 65, count: 131073)]]))
+                }
+            } else {
+                try await profile.prepare(key: secret, joining: true)
+                var other = profile
+                other.path = "/Other"
+                try await other.prepare(key: secret, joining: true)
+                do {
+                    try await profile.prepare(key: Keys.random(), joining: true)
+                    XCTFail("Wrong key accepted")
+                } catch StorageError.wrongKey {}
+            }
+            let result = try await profile.sync(vault: vault, key: secret, days: 30)
+            XCTAssertEqual(Set(result.rows.map(\.text)), ["Swift 🌱", phase == "create" ? "Delete me" : "Windows ✓"])
+            if phase != "create" {
+                let windows = try XCTUnwrap(result.rows.first { $0.text == "Windows ✓" })
+                let payload = try await vault.fetch(windows.id)
+                XCTAssertEqual(payload.items.first?["public.rtf"], Data(repeating: 66, count: 131073))
+                let id = try XCTUnwrap(result.rows.first { $0.text == "Swift 🌱" }?.id)
+                _ = try await vault.delete([id])
+                let after = try await profile.sync(vault: vault, key: secret, days: 30)
+                XCTAssertEqual(after.rows.map(\.text), ["Windows ✓"])
+            }
+        }
+    }
+}

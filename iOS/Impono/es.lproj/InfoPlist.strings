@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Desbloquear el historial de Impono";
+"NSLocalNetworkUsageDescription" = "Sincronizar el historial cifrado del portapapeles con el servidor elegido en la red local.";

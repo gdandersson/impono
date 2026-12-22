@@ -149,3 +149,20 @@
 "versionBuild" = "Version %@ (Build %@)";
 "saveClipboard" = "Save from clipboard";
 "mobileTip" = "Tap a clip to copy it, then paste in another app. Touch and hold for more options.";
+
+"host" = "Host";
+"port" = "Port";
+"username" = "Username";
+"password" = "Password";
+"path" = "Parent path";
+"ftpWarning" = "I accept that FTP sends my login details in clear text.";
+"readHostKey" = "Read server fingerprint";
+"verifyHostKey" = "I verified this fingerprint with my server administrator.";
+"hostChanged" = "Server fingerprint changed. Sync stopped.";
+"invalidServer" = "Check the host, port, username, password and path.";
+"serverError" = "Cannot sync. Check the server, login and path permissions.";
+"serverInfo" = "Use an existing parent directory. Impono creates or joins Impono History inside it.";
+"testConnection" = "Test connection";
+"testingConnection" = "Testing connection…";
+"connectionOK" = "Connected. The folder is readable.";
+"connectionFailed" = "Connection failed. Check the host, port, login and path.";

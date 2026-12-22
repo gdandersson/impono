@@ -81,7 +81,7 @@ final class MobileModel: ObservableObject {
             guard let folder else { return }
             guard let key = try Keys.read("Sync") else { throw StorageError.missingKey }
             status = tr(.syncing)
-            apply(try await vault.sync(folder, key: key, days: days))
+            apply(try await folder.synchronize(vault: vault, key: key, days: days))
             status = tr(.synced, Date().formatted(date: .omitted, time: .standard))
         } catch {
             if started { status = error.localizedDescription }
@@ -109,8 +109,20 @@ final class MobileModel: ObservableObject {
         if folder != nil { await refresh() }
     }
 
+    func connect(_ server: ServerProfile, key: Data, joining: Bool) async {
+        guard !locked, folder == nil, !busy else { return }
+        busy = true
+        do { folder = try await server.configure(key: key, joining: joining) }
+        catch { issue = error.localizedDescription }
+        busy = false
+        if folder != nil { await refresh() }
+    }
+
     func disconnect() {
         guard !busy else { return }
+        if let credential = folder?.credential {
+            do { try Keys.forget(credential) } catch { issue = error.localizedDescription }
+        }
         folder = nil
         status = ""
         UserDefaults.standard.removeObject(forKey: "folder")

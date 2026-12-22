@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Unlock your Impono clipboard history";
+"NSLocalNetworkUsageDescription" = "Sync encrypted clipboard history with your chosen server on the local network.";

@@ -1,0 +1,24 @@
+{
+  "originHash" : "4f1e07ee65f00bd2f56d9392e7e586679fc0cfcb51ba701b7d14fea9ece185eb",
+  "pins" : [
+    {
+      "identity" : "libssh2-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Lakr233/libssh2-spm.git",
+      "state" : {
+        "revision" : "d211fdf8587532cd952927d9f9f3f5167ce6a77f",
+        "version" : "2.0.3"
+      }
+    },
+    {
+      "identity" : "openssl-spm",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/Lakr233/openssl-spm.git",
+      "state" : {
+        "revision" : "9f3b525d960fe71e534482310e96cd9c4f2faa17",
+        "version" : "3.6.2"
+      }
+    }
+  ],
+  "version" : 3
+}

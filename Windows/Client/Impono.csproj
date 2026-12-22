@@ -8,8 +8,10 @@
     <ApplicationIcon>Impono.ico</ApplicationIcon>
     <NoWarn>$(NoWarn);WPF0001</NoWarn>
     <Nullable>enable</Nullable>
-    <Version>1.0.0</Version>
-    <FileVersion>1.0.0.1</FileVersion>
+    <Version>1.1.0</Version>
+    <FileVersion>1.1.0.4</FileVersion>
+    <InformationalVersion>1.01</InformationalVersion>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
     <RuntimeIdentifier>win-x64</RuntimeIdentifier>
   </PropertyGroup>
   <ItemGroup>

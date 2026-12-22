@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Lås upp din urklippshistorik i Impono";
+"NSLocalNetworkUsageDescription" = "Synkronisera krypterad urklippshistorik med vald server i det lokala nätverket.";

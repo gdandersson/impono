@@ -1,4 +1,4 @@
-# Impono
+# Impono - multi platform clipboard manager with history & sync
 
 Impono keeps searchable, encrypted clipboard history. The macOS 14+ version is the primary app. Preview clients for iPhone, iPad and Windows share the same sync folder format. See [running the preview clients](#preview-clients) for platform differences and build instructions.
 
@@ -47,11 +47,32 @@ For new interface text, add a case to `Message` in `App/Localizations.swift`, ca
 
 ## Sync
 
-Sync starts off. In **Settings → Sync**, select a shared folder in iCloud Drive, Google Drive, OneDrive or another file provider. Sign in through the provider and keep the chosen folder available offline. The provider must support folder access and read/write operations on each device. On iOS, choose a provider available through Files.
+Sync starts off. In **Settings → Sync**, choose a shared folder or [connect directly to an FTP or SFTP server](#ftp-and-sftp). Only one destination is active at a time.
+
+### Shared folders
+
+Select a shared folder in iCloud Drive, Google Drive, OneDrive or another file provider. Sign in through the provider and keep the chosen folder available offline. The provider must support folder access and read/write operations on each device. On iOS, choose a provider available through Files.
 
 1. Choose **New history** on the first device, then select a parent folder. Impono creates an encrypted **Impono History** subfolder.
 2. Wait until the provider has downloaded that folder on the other device. Choose **Join existing**, enter the key shown by **Show sync key** on the first device and select the same parent folder.
 3. Choose **Sync now** on both devices. A new copy should appear in the other history. Select it there to use it. Sync never automatically replaces the receiving device’s live clipboard.
+
+### FTP and SFTP
+
+Use **SFTP** for an in-house server or NAS. The clients connect directly to your host. No cloud drive, mounted volume or external relay is needed. Allow local network access if prompted.
+
+1. Prepare an existing parent directory and a dedicated account with permission to list, create, read, write, rename and delete entries there. Use a separate directory for each independent history.
+2. Select **SFTP** under **Settings → Sync → Service**. Enter the hostname or IP address without a URL scheme, port (22 by default), username, password and parent path. Use `.` for the login directory, or a path such as `/team/clipboard` relative to the server's visible filesystem.
+3. Choose **Read server fingerprint**. Compare the SHA256 fingerprint with a trusted copy from the server administrator. Confirm only if it matches. Impono checks the saved fingerprint before sending the password. A changed fingerprint stops sync. Verify any key rotation before reconnecting.
+4. Choose **Test connection** to sign in and list the parent directory. This optional check works before you have a sync key. It leaves the server unchanged, keeps sync off and does not save credentials. Write and delete permissions and the history key are outside the scope of this test.
+5. Select **New history** on the first device and enable sync. Impono creates `Impono History` inside the parent. On every other device select **Join existing**, use the same parent and enter the sync key from the first device. The sync key is separate from the server password. Keep a private backup of the key.
+6. To change the server or password, copy the sync key securely, disconnect and rejoin. Disconnecting removes the saved server profile on that device and leaves the remote history intact.
+
+**FTP** uses passive data connections and defaults to port 21. [Plain FTP exposes login credentials in transit](https://www.rfc-editor.org/rfc/rfc2577.html#section-4). The app requires acknowledgement before enabling FTP. Use SFTP wherever possible. FTPS and SSH private-key login are not supported.
+
+Impono encrypts history files before upload. The server can observe filenames, sizes and timing. Server credentials stay in Apple Keychain or in a Windows DPAPI-protected profile. File transfers use temporary filenames and rename completed uploads. A deletion marker is written before the corresponding remote clip is removed.
+
+### Retention and disconnection
 
 Each connected device shares all retained clips. Impono checks roughly every 30 seconds while running, or while active on iOS. File transport and delivery time depend on the provider. Keep a safe copy of the sync key. Disconnect stops future transfers and leaves encrypted files in place.
 
@@ -78,6 +99,8 @@ dotnet publish Windows/Client -c Release -r win-x64 --self-contained true -p:Deb
 The Windows preview has been cross-compiled. Its desktop interactions still need a Windows test, especially focus restoration, Windows Hello, startup, multiple displays and paste into elevated apps. Windows link cards load page titles on request. File paths and rich formats can be platform-specific.
 
 ### Sync compatibility checks
+
+For server integration tests, install `asyncssh` and `pyftpdlib` in a Python virtual environment, then run `python Scripts/check-servers.py` with Swift and .NET 10 on your PATH. The script starts temporary loopback servers with synthetic credentials and exchanges encrypted data between the Swift and .NET implementations. It checks host pinning, wrong keys, creation, joining, large payloads and deletions. The regular Swift suite skips the live-server case unless the script is running.
 
 Run `bash Scripts/check-sync.sh` on macOS with Swift and .NET 10. The test uses disposable keys and an isolated temporary directory. Swift and .NET exchange records in both directions, including Unicode, UTC dates, binary data and deletions. The test also checks wrong-key rejection. Production sync uses the existing Mac 1.0 format. Each file is an AES-GCM combined box authenticated with its exact filename. Records are binary property lists. The Windows client uses the MIT-licensed [plist-cil](https://github.com/claunia/plist-cil) library to read and write them. Test real providers using a separate folder and synthetic content before connecting an existing history.
 

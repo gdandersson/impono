@@ -149,3 +149,20 @@
 "versionBuild" = "버전 %@ (빌드 %@)";
 "saveClipboard" = "클립보드에서 저장";
 "mobileTip" = "항목을 탭해 복사한 후 다른 앱에 붙여넣으세요. 길게 누르면 추가 옵션이 표시됩니다.";
+
+"host" = "호스트";
+"port" = "포트";
+"username" = "사용자 이름";
+"password" = "암호";
+"path" = "상위 폴더 경로";
+"ftpWarning" = "FTP가 로그인 정보를 평문으로 보내는 데 동의합니다.";
+"readHostKey" = "서버 지문 가져오기";
+"verifyHostKey" = "서버 관리자와 지문을 확인했습니다.";
+"hostChanged" = "서버 지문이 변경되어 동기화를 중지했습니다.";
+"invalidServer" = "호스트, 포트, 사용자 이름, 암호 및 경로를 확인하세요.";
+"serverError" = "동기화할 수 없습니다. 서버, 로그인 정보 및 폴더 권한을 확인하세요.";
+"serverInfo" = "기존 폴더를 지정하세요. Impono가 그 안에 Impono History를 만들거나 엽니다.";
+"testConnection" = "연결 테스트";
+"testingConnection" = "연결 테스트 중…";
+"connectionOK" = "연결되었습니다. 폴더를 읽을 수 있습니다.";
+"connectionFailed" = "연결하지 못했습니다. 호스트, 포트, 로그인 정보 및 경로를 확인하세요.";

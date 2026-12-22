@@ -149,3 +149,20 @@
 "versionBuild" = "Versio %@ (koontiversio %@)";
 "saveClipboard" = "Tallenna leikepöydältä";
 "mobileTip" = "Kopioi leike napauttamalla sitä ja sijoita se toiseen appiin. Näet lisää vaihtoehtoja painamalla pitkään.";
+
+"host" = "Palvelin";
+"port" = "Portti";
+"username" = "Käyttäjätunnus";
+"password" = "Salasana";
+"path" = "Yläkansion polku";
+"ftpWarning" = "Hyväksyn, että FTP lähettää kirjautumistietoni salaamattomina.";
+"readHostKey" = "Hae palvelimen sormenjälki";
+"verifyHostKey" = "Olen vahvistanut sormenjäljen palvelimen ylläpitäjältä.";
+"hostChanged" = "Palvelimen sormenjälki muuttui. Synkronointi keskeytettiin.";
+"invalidServer" = "Tarkista palvelin, portti, käyttäjätunnus, salasana ja polku.";
+"serverError" = "Synkronointi epäonnistui. Tarkista palvelin, kirjautuminen ja kansion oikeudet.";
+"serverInfo" = "Valitse olemassa oleva kansio. Impono luo tai avaa siellä Impono History -kansion.";
+"testConnection" = "Testaa yhteys";
+"testingConnection" = "Testataan yhteyttä…";
+"connectionOK" = "Yhteys muodostettu. Kansiota voidaan lukea.";
+"connectionFailed" = "Yhteyden muodostus epäonnistui. Tarkista palvelin, portti, kirjautumistiedot ja polku.";

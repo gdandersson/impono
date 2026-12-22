@@ -22,6 +22,10 @@ sealed class Preferences
     public string Language { get; set; } = "";
     public string? Folder { get; set; }
     public byte[]? SyncKey { get; set; }
+    public byte[]? Server { get; set; }
+
+    public ServerProfile? ReadServer() => Server == null ? null :
+        JsonSerializer.Deserialize<ServerProfile>(Unprotect(Server)) ?? throw new InvalidDataException();
     public Shortcut History { get; set; } = Shortcut.History;
     public Shortcut Paste { get; set; } = Shortcut.Paste;
     public Shortcut Plain { get; set; } = Shortcut.Plain;

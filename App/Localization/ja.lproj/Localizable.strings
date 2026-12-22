@@ -149,3 +149,20 @@
 "versionBuild" = "バージョン %@（ビルド %@）";
 "saveClipboard" = "クリップボードから保存";
 "mobileTip" = "項目をタップしてコピーし、別のアプリでペーストします。長押しするとその他の操作を表示します。";
+
+"host" = "ホスト";
+"port" = "ポート";
+"username" = "ユーザ名";
+"password" = "パスワード";
+"path" = "親フォルダのパス";
+"ftpWarning" = "FTP がログイン情報を平文で送信することに同意します。";
+"readHostKey" = "サーバの指紋を取得";
+"verifyHostKey" = "サーバ管理者に指紋を確認しました。";
+"hostChanged" = "サーバの指紋が変わったため同期を停止しました。";
+"invalidServer" = "ホスト、ポート、ユーザ名、パスワード、パスを確認してください。";
+"serverError" = "同期できません。サーバ、ログイン情報、フォルダの権限を確認してください。";
+"serverInfo" = "既存のフォルダを指定してください。その中に Impono History を作成するか、既存のものを開きます。";
+"testConnection" = "接続をテスト";
+"testingConnection" = "接続をテスト中…";
+"connectionOK" = "接続しました。フォルダを読み取れます。";
+"connectionFailed" = "接続できません。ホスト、ポート、ログイン情報、パスを確認してください。";

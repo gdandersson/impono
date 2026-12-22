@@ -269,9 +269,26 @@ final class Model: ObservableObject {
         }
     }
 
+    func configure(_ server: ServerProfile, key: Data, joining: Bool) {
+        guard !locked, !preparing, folder == nil else { return }
+        preparing = true
+        Task {
+            defer { preparing = false }
+            do {
+                folder = try await server.configure(key: key, joining: joining)
+                syncKey = key
+                issue = nil
+                sync()
+            } catch { report(error) }
+        }
+    }
+
     func disconnect() {
         syncTask?.cancel()
         syncTask = nil
+        if let credential = folder?.credential {
+            do { try Keys.forget(credential) } catch { report(error) }
+        }
         defaults.removeObject(forKey: "folder")
         folder = nil
         syncKey = nil
@@ -285,7 +302,7 @@ final class Model: ObservableObject {
         syncTask = Task {
             defer { if !Task.isCancelled { syncTask = nil } }
             do {
-                let snapshot = try await vault.sync(folder, key: key, days: days)
+                let snapshot = try await folder.synchronize(vault: vault, key: key, days: days)
                 apply(snapshot)
                 if !Task.isCancelled { syncStatus = tr(.synced, Date().formatted(date: .omitted, time: .standard)) }
             } catch {

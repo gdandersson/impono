@@ -26,9 +26,15 @@
 - Made Shift-Command-V the default in all builds, preserved custom shortcuts and removed the diagnostic launch argument.
 - Added release build instructions and excluded local signing settings, build output and user files from Git.
 
-Cross-platform previews (after macOS v1.0)
+v1.01 (build 4) — 2026-12-22
+- Set the displayed version to 1.01 on macOS, iOS and Windows. Packaged a universal macOS release and preview builds for Windows x64 and the Apple silicon iOS simulator.
 - Shared encrypted history, retention, search, privacy checks and translations with a new iOS 17+ SwiftUI app. Added scoped Files access and localized Face ID prompts.
 - Added foreground capture, explicit clipboard import and restoration, configurable hardware keyboard actions, previews, filtering, device authentication and optional sync on iPhone and iPad.
 - Added a Windows 11 x64 WPF client with tray controls, clipboard monitoring, DPAPI-protected keys, Windows Hello, configurable hotkeys, direct paste, previews, retention, deletion and encrypted folder sync.
 - Updated sync instructions for devices in all 19 languages and added Windows and iOS build notes.
 - Added a Swift/.NET archive round-trip test and simulator tests for capture, protected items, images, lock enforcement, rich text, two-way merge and deletion.
+- Added direct SFTP and passive FTP sync on macOS, iOS and Windows. Settings accept a host, port, username, password and existing parent path. Folder-based sync remains available and sync is still off by default.
+- Added SFTP host fingerprint verification before login, a clear-text FTP warning, protected server profiles, temporary uploads and localized setup and network-access prompts in all 19 languages.
+- Added loopback tests for Swift and .NET server interoperability, large records, rejected keys, duplicate setup, remote deletions and compatibility with saved folder configurations.
+- Added an optional Test connection button for FTP and SFTP on macOS, iOS and Windows in all 19 languages. It verifies login and parent directory listing without saving credentials, writing files or enabling sync.
+- Tested connection checks with empty directories, incorrect passwords, missing paths and mismatched SFTP host keys on temporary local servers.

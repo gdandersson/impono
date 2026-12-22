@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Impono 클립보드 기록 잠금 해제";
+"NSLocalNetworkUsageDescription" = "로컬 네트워크에서 선택한 서버와 암호화된 클립보드 기록을 동기화합니다.";

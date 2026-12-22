@@ -106,9 +106,14 @@ public sealed partial class Shelf
         }));
         Heading("sync");
         stack.Children.Add(Label(T("syncInfo")));
-        if (prefs.Folder != null && prefs.SyncKey != null)
+        if ((prefs.Folder != null || prefs.Server != null) && prefs.SyncKey != null)
         {
-            stack.Children.Add(Label(prefs.Folder));
+            try
+            {
+                var server = prefs.ReadServer();
+                stack.Children.Add(Label(server == null ? prefs.Folder! : $"{server.Service} · {server.Host}:{server.Port} · {server.Path}"));
+            }
+            catch (Exception) { stack.Children.Add(Label(T("serverError"))); }
             stack.Children.Add(Label(syncState));
             stack.Children.Add(Button(T("syncNow"),async () => { await Refresh(); if (IsVisible) Layout(true); }));
             stack.Children.Add(Label(T("joinInfo")));
@@ -128,20 +133,21 @@ public sealed partial class Shelf
             }));
             stack.Children.Add(Button(T("disconnect"),() => {
                 if (syncing) { Notify(T("syncing")); return; }
-                prefs.Folder = null; prefs.SyncKey = null; syncState = "";
+                prefs.Folder = null; prefs.Server = null; prefs.SyncKey = null; syncState = "";
                 prefs.Save(); Layout(true);
             }));
         }
         else
         {
-            stack.Children.Add(Label(T("folderInfo")));
-            stack.Children.Add(Label("iCloud Drive · Google Drive · OneDrive · " + T("other")));
             var join = new CheckBox { Content = T("join"), Margin = new Thickness(5) };
             stack.Children.Add(join);
             var input = new PasswordBox { Margin = new Thickness(5), ToolTip = T("enterKey"), IsEnabled = false };
             join.Click += (_,_) => input.IsEnabled = join.IsChecked == true;
             stack.Children.Add(input);
-            stack.Children.Add(Button(T("choose"),async () => {
+            var folderSetup = new StackPanel();
+            folderSetup.Children.Add(Label(T("folderInfo")));
+            folderSetup.Children.Add(Label("iCloud Drive · Google Drive · OneDrive · " + T("other")));
+            folderSetup.Children.Add(Button(T("choose"),async () => {
                 choosing = true;
                 try
                 {
@@ -159,12 +165,19 @@ public sealed partial class Shelf
                 catch (Exception e) { Notify(T(e is CryptographicException or FormatException ? "wrongKey" : "folderError")); }
                 finally { choosing = false; }
             }));
+            var setup = new ContentControl { Content = folderSetup };
+            string[] services = [T("other"),"SFTP","FTP"];
+            Picker("service",services,0,index => {
+                setup.Content = index == 0 ? folderSetup : ServerSetup(services[index],join,input,stack);
+            });
+            stack.Children.Add(setup);
         }
         Heading("about");
-        var version = Assembly.GetExecutingAssembly().GetName().Version!;
-        var build = FileVersionInfo.GetVersionInfo(Environment.ProcessPath!).FilePrivatePart;
+        var assembly = Assembly.GetExecutingAssembly();
+        var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
+        var build = FileVersionInfo.GetVersionInfo(assembly.Location).FilePrivatePart;
         var parts = T("versionBuild").Split("%@");
-        stack.Children.Add(Label($"Impono  {parts[0]}{version.ToString(2)}{parts[1]}{build}{parts[2]}"));
+        stack.Children.Add(Label($"Impono  {parts[0]}{version}{parts[1]}{build}{parts[2]}"));
         const string url = "https://github.com/gdandersson/impono";
         stack.Children.Add(Label(T("aboutCredit").Replace("%@","")));
         stack.Children.Add(Button(url,() => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })));

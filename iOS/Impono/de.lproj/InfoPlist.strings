@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Impono-Verlauf entsperren";
+"NSLocalNetworkUsageDescription" = "Verschlüsselten Zwischenablageverlauf mit dem gewählten Server im lokalen Netzwerk synchronisieren.";

@@ -1,1 +1,2 @@
 "NSFaceIDUsageDescription" = "Lås Imponos udklipshistorik op";
+"NSLocalNetworkUsageDescription" = "Synkroniser krypteret udklipshistorik med den valgte server på lokalnetværket.";

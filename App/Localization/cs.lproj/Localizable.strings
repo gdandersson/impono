@@ -149,3 +149,20 @@
 "versionBuild" = "Verze %@ (sestavení %@)";
 "saveClipboard" = "Uložit ze schránky";
 "mobileTip" = "Klepnutím položku zkopírujte a pak ji vložte v jiné aplikaci. Podržením zobrazíte další možnosti.";
+
+"host" = "Hostitel";
+"port" = "Port";
+"username" = "Uživatelské jméno";
+"password" = "Heslo";
+"path" = "Cesta k nadřazené složce";
+"ftpWarning" = "Souhlasím s tím, že FTP odesílá mé přihlašovací údaje nešifrovaně.";
+"readHostKey" = "Načíst otisk serveru";
+"verifyHostKey" = "Otisk jsem ověřil se správcem serveru.";
+"hostChanged" = "Otisk serveru se změnil. Synchronizace byla zastavena.";
+"invalidServer" = "Zkontrolujte hostitele, port, uživatelské jméno, heslo a cestu.";
+"serverError" = "Nelze synchronizovat. Zkontrolujte server, přihlášení a oprávnění složky.";
+"serverInfo" = "Zvolte existující složku. Impono v ní vytvoří nebo otevře Impono History.";
+"testConnection" = "Otestovat připojení";
+"testingConnection" = "Testování připojení…";
+"connectionOK" = "Připojeno. Složku lze číst.";
+"connectionFailed" = "Připojení selhalo. Zkontrolujte hostitele, port, přihlašovací údaje a cestu.";

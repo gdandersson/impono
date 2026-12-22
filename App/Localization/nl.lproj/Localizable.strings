@@ -93,19 +93,19 @@
 "connected" = "Synchronisatie aan";
 "syncNow" = "Synchroniseer nu";
 "disconnect" = "Koppel los";
-"connect" = "Verbind een andere Mac";
-"joinInfo" = "Kies dezelfde map op de andere Mac en voer deze sleutel in. Houd hem geheim. Na loskoppelen blijven de versleutelde bestanden staan.";
+"connect" = "Verbind een ander apparaat";
+"joinInfo" = "Kies dezelfde map op het andere apparaat en voer deze sleutel in. Houd hem geheim. Na loskoppelen blijven de versleutelde bestanden staan.";
 "keyCopied" = "Sleutel gekopieerd";
 "copyKey" = "Kopieer sleutel";
 "showKey" = "Toon synchronisatiesleutel";
 "syncOff" = "Synchronisatie uit";
 "service" = "Dienst";
 "other" = "Andere map";
-"folderInfo" = "Kies een map van je aanbieder in Finder. Houd deze offline beschikbaar op elke Mac. De aanbieder draagt de bestanden over.";
+"folderInfo" = "Kies een map van je aanbieder. Houd deze offline beschikbaar op elk apparaat. De aanbieder draagt de bestanden over.";
 "setup" = "Configuratie";
 "create" = "Nieuwe geschiedenis";
 "join" = "Gebruik bestaande";
-"enterKey" = "Sleutel van de andere Mac";
+"enterKey" = "Sleutel van het andere apparaat";
 "syncInfo" = "De hele geschiedenis met afbeeldingen en appnamen wordt versleuteld gedeeld. Verwijderingen en de kortste bewaartermijn gelden voor alle verbonden apparaten.";
 "choose" = "Kies map en schakel synchronisatie in…";
 "enableSync" = "Schakel synchronisatie in";
@@ -133,7 +133,7 @@
 
 "keychain" = "Geen toegang tot Sleutelhanger (%@).";
 "missingKey" = "Lokale sleutel ontbreekt. Controleer toegang tot Sleutelhanger.";
-"wrongKey" = "Onjuiste sleutel. Gebruik de sleutel van de andere Mac.";
+"wrongKey" = "Onjuiste sleutel. Gebruik de sleutel van het andere apparaat.";
 "folderError" = "Kies de synchronisatiemap opnieuw voor toegang.";
 "invalidFile" = "Versleuteld geschiedenisbestand onleesbaar.";
 "notFound" = "Geen geschiedenis gevonden. Kies de map met Impono History en wacht tot de download klaar is.";
@@ -147,3 +147,5 @@
 "about" = "Info";
 "aboutCredit" = "Gemaakt door Daniel Andersson en uitgebracht onder de MIT-licentie. Lees meer op %@";
 "versionBuild" = "Versie %@ (build %@)";
+"saveClipboard" = "Bewaar van klembord";
+"mobileTip" = "Tik op een fragment om het te kopiëren en plak het in een andere app. Houd ingedrukt voor meer opties.";

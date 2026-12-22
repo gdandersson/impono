@@ -93,19 +93,19 @@
 "connected" = "Sincronizzazione attiva";
 "syncNow" = "Sincronizza ora";
 "disconnect" = "Disconnetti";
-"connect" = "Collega un altro Mac";
-"joinInfo" = "Scegli la stessa cartella e inserisci questa chiave sull’altro Mac. Mantienila segreta. I file cifrati restano nella cartella dopo la disconnessione.";
+"connect" = "Collega un altro dispositivo";
+"joinInfo" = "Scegli la stessa cartella e inserisci questa chiave sull’altro dispositivo. Mantienila segreta. I file cifrati restano nella cartella dopo la disconnessione.";
 "keyCopied" = "Chiave copiata";
 "copyKey" = "Copia chiave";
 "showKey" = "Mostra chiave";
 "syncOff" = "Sincronizzazione disattivata";
 "service" = "Servizio";
 "other" = "Altra cartella";
-"folderInfo" = "Scegli una cartella del fornitore nel Finder. Rendila disponibile offline su ogni Mac. Il fornitore trasferisce i file.";
+"folderInfo" = "Scegli una cartella del fornitore. Rendila disponibile offline su ogni dispositivo. Il fornitore trasferisce i file.";
 "setup" = "Configurazione";
 "create" = "Nuova cronologia";
 "join" = "Usa esistente";
-"enterKey" = "Chiave dell’altro Mac";
+"enterKey" = "Chiave dell’altro dispositivo";
 "syncInfo" = "L’intera cronologia, incluse immagini e nomi delle app, viene condivisa in file cifrati. Eliminazioni e periodo di conservazione più breve valgono per tutti i dispositivi collegati.";
 "choose" = "Scegli cartella e attiva sincronizzazione…";
 "enableSync" = "Attiva sincronizzazione";
@@ -133,7 +133,7 @@
 
 "keychain" = "Accesso al portachiavi non riuscito (%@).";
 "missingKey" = "Chiave locale non disponibile. Verifica l’accesso al portachiavi.";
-"wrongKey" = "Chiave errata. Inserisci quella dell’altro Mac.";
+"wrongKey" = "Chiave errata. Inserisci quella dell’altro dispositivo.";
 "folderError" = "Scegli di nuovo la cartella di sincronizzazione per ripristinare l’accesso.";
 "invalidFile" = "Impossibile leggere un file cifrato della cronologia.";
 "notFound" = "Cronologia non trovata. Scegli la cartella contenente Impono History e attendi il download.";
@@ -147,3 +147,5 @@
 "about" = "Informazioni";
 "aboutCredit" = "Creato da Daniel Andersson e distribuito con licenza MIT. Scopri di più su %@";
 "versionBuild" = "Versione %@ (build %@)";
+"saveClipboard" = "Salva dagli appunti";
+"mobileTip" = "Tocca un elemento per copiarlo, poi incollalo in un’altra app. Tieni premuto per altre opzioni.";

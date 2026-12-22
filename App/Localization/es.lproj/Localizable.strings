@@ -93,19 +93,19 @@
 "connected" = "Sincronización activada";
 "syncNow" = "Sincronizar ahora";
 "disconnect" = "Desconectar";
-"connect" = "Conectar otro Mac";
-"joinInfo" = "Elige la misma carpeta e introduce esta clave en el otro Mac. Mantenla en secreto. Los archivos cifrados se conservan al desconectar.";
+"connect" = "Conectar otro dispositivo";
+"joinInfo" = "Elige la misma carpeta e introduce esta clave en el otro dispositivo. Mantenla en secreto. Los archivos cifrados se conservan al desconectar.";
 "keyCopied" = "Clave copiada";
 "copyKey" = "Copiar clave";
 "showKey" = "Mostrar clave";
 "syncOff" = "Sincronización desactivada";
 "service" = "Servicio";
 "other" = "Otra carpeta";
-"folderInfo" = "Elige una carpeta del proveedor en el Finder. Mantenla disponible sin conexión en cada Mac. El proveedor transfiere los archivos.";
+"folderInfo" = "Elige una carpeta del proveedor. Mantenla disponible sin conexión en cada dispositivo. El proveedor transfiere los archivos.";
 "setup" = "Configuración";
 "create" = "Nuevo historial";
 "join" = "Usar uno existente";
-"enterKey" = "Clave del otro Mac";
+"enterKey" = "Clave del otro dispositivo";
 "syncInfo" = "Se comparte todo el historial, incluidas imágenes y nombres de apps, en archivos cifrados. Las eliminaciones y el plazo de conservación más corto se aplican a todos los dispositivos conectados.";
 "choose" = "Elegir carpeta y activar sincronización…";
 "enableSync" = "Activar sincronización";
@@ -133,7 +133,7 @@
 
 "keychain" = "Error de acceso al llavero (%@).";
 "missingKey" = "Clave local no disponible. Comprueba el acceso al llavero.";
-"wrongKey" = "Clave incorrecta. Introduce la clave del otro Mac.";
+"wrongKey" = "Clave incorrecta. Introduce la clave del otro dispositivo.";
 "folderError" = "Vuelve a elegir la carpeta de sincronización para recuperar el acceso.";
 "invalidFile" = "No se pudo leer un archivo de historial cifrado.";
 "notFound" = "No se encontró el historial. Elige la carpeta que contiene Impono History y espera a que se descargue.";
@@ -147,3 +147,5 @@
 "about" = "Acerca de";
 "aboutCredit" = "Creado por Daniel Andersson y distribuido bajo la licencia MIT. Más información en %@";
 "versionBuild" = "Versión %@ (compilación %@)";
+"saveClipboard" = "Guardar del portapapeles";
+"mobileTip" = "Toca un elemento para copiarlo y pégalo en otra app. Mantén pulsado para ver más opciones.";

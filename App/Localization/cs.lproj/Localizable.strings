@@ -93,19 +93,19 @@
 "connected" = "Synchronizace zapnuta";
 "syncNow" = "Synchronizovat";
 "disconnect" = "Odpojit";
-"connect" = "Připojit další Mac";
-"joinInfo" = "Na druhém Macu vyberte stejnou složku a zadejte tento klíč. Uchovejte ho v tajnosti. Šifrované soubory zůstanou i po odpojení.";
+"connect" = "Připojit další zařízení";
+"joinInfo" = "Na druhém zařízení vyberte stejnou složku a zadejte tento klíč. Uchovejte ho v tajnosti. Šifrované soubory zůstanou i po odpojení.";
 "keyCopied" = "Klíč zkopírován";
 "copyKey" = "Kopírovat klíč";
 "showKey" = "Zobrazit klíč";
 "syncOff" = "Synchronizace vypnuta";
 "service" = "Služba";
 "other" = "Jiná složka";
-"folderInfo" = "Ve Finderu vyberte složku poskytovatele. Na každém Macu ji zpřístupněte offline. Soubory přenáší poskytovatel.";
+"folderInfo" = "Vyberte složku poskytovatele. Na každém zařízení ji zpřístupněte offline. Soubory přenáší poskytovatel.";
 "setup" = "Nastavení";
 "create" = "Nová historie";
 "join" = "Připojit ke stávající";
-"enterKey" = "Klíč z druhého Macu";
+"enterKey" = "Klíč z druhého zařízení";
 "syncInfo" = "Celá historie včetně obrázků a názvů aplikací se sdílí v šifrovaných souborech. Mazání i nejkratší doba uchování platí pro všechna připojená zařízení.";
 "choose" = "Vybrat složku a zapnout synchronizaci…";
 "enableSync" = "Zapnout synchronizaci";
@@ -133,7 +133,7 @@
 
 "keychain" = "Přístup ke Klíčence selhal (%@).";
 "missingKey" = "Místní klíč není dostupný. Zkontrolujte přístup ke Klíčence.";
-"wrongKey" = "Nesprávný klíč. Zadejte klíč z druhého Macu.";
+"wrongKey" = "Nesprávný klíč. Zadejte klíč z druhého zařízení.";
 "folderError" = "Pro obnovení přístupu vyberte složku synchronizace znovu.";
 "invalidFile" = "Šifrovaný soubor historie nelze přečíst.";
 "notFound" = "Historie nenalezena. Vyberte složku obsahující Impono History a počkejte na stažení.";
@@ -147,3 +147,5 @@
 "about" = "O aplikaci";
 "aboutCredit" = "Autorem je Daniel Andersson. Aplikace je dostupná pod licencí MIT. Více na %@";
 "versionBuild" = "Verze %@ (sestavení %@)";
+"saveClipboard" = "Uložit ze schránky";
+"mobileTip" = "Klepnutím položku zkopírujte a pak ji vložte v jiné aplikaci. Podržením zobrazíte další možnosti.";

@@ -93,19 +93,19 @@
 "connected" = "Synkronisering på";
 "syncNow" = "Synkronisera nu";
 "disconnect" = "Koppla från";
-"connect" = "Anslut en annan Mac";
-"joinInfo" = "Välj samma mapp och ange den här nyckeln på din andra Mac. Håll nyckeln hemlig. Krypterade filer ligger kvar efter frånkoppling.";
+"connect" = "Anslut en annan enhet";
+"joinInfo" = "Välj samma mapp och ange den här nyckeln på din andra enhet. Håll nyckeln hemlig. Krypterade filer ligger kvar efter frånkoppling.";
 "keyCopied" = "Nyckeln kopierad";
 "copyKey" = "Kopiera nyckel";
 "showKey" = "Visa synkroniseringsnyckel";
 "syncOff" = "Synkronisering av";
 "service" = "Tjänst";
 "other" = "Annan mapp";
-"folderInfo" = "Välj en mapp hos din leverantör i Finder. Gör den tillgänglig offline på alla Mac-datorer. Leverantören överför filerna.";
+"folderInfo" = "Välj en mapp hos din leverantör. Gör den tillgänglig offline på alla enheter. Leverantören överför filerna.";
 "setup" = "Inställning";
 "create" = "Ny historik";
 "join" = "Anslut till befintlig";
-"enterKey" = "Nyckel från din andra Mac";
+"enterKey" = "Nyckel från din andra enhet";
 "syncInfo" = "Hela historiken, inklusive bilder och appnamn, synkroniseras som krypterade filer. Raderingar och den kortaste lagringstiden gäller alla anslutna enheter.";
 "choose" = "Välj mapp och aktivera synkronisering…";
 "enableSync" = "Aktivera synkronisering";
@@ -133,7 +133,7 @@
 
 "keychain" = "Kunde inte komma åt Nyckelring (%@).";
 "missingKey" = "Nyckeln till lokal historik saknas. Kontrollera åtkomsten till Nyckelring.";
-"wrongKey" = "Fel nyckel. Ange nyckeln från din andra Mac.";
+"wrongKey" = "Fel nyckel. Ange nyckeln från din andra enhet.";
 "folderError" = "Välj synkroniseringsmappen igen för att återställa åtkomsten.";
 "invalidFile" = "Kunde inte läsa en krypterad historikfil.";
 "notFound" = "Ingen historik hittades. Välj mappen som innehåller Impono History och vänta på hämtningen.";
@@ -147,3 +147,5 @@
 "about" = "Om";
 "aboutCredit" = "Skapad av Daniel Andersson och utgiven under MIT-licensen. Läs mer på %@";
 "versionBuild" = "Version %@ (bygge %@)";
+"saveClipboard" = "Spara från urklipp";
+"mobileTip" = "Tryck på ett klipp för att kopiera det och klistra sedan in det i en annan app. Håll ned för fler alternativ.";

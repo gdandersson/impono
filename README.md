@@ -1,6 +1,8 @@
 # Impono
 
-Impono is a macOS 14+ clipboard history app. Open `Impono.xcodeproj` in Xcode 16 or newer and run the Impono scheme. Debug and Release have separate bundle identifiers, preferences and local stores. Use a stable development signing identity for repeatable Keychain access, login item registration and macOS permission testing.
+Impono keeps searchable, encrypted clipboard history. The macOS 14+ version is the primary app. Preview clients for iPhone, iPad and Windows share the same sync folder format. See [running the preview clients](#preview-clients) for platform differences and build instructions.
+
+For macOS, open `Impono.xcodeproj` in Xcode 16 or newer and run the Impono scheme. Debug and Release have separate bundle identifiers, preferences and local stores. Use a stable development signing identity for repeatable Keychain access, login item registration and macOS permission testing.
 
 ## Using Impono
 
@@ -45,11 +47,39 @@ For new interface text, add a case to `Message` in `App/Localizations.swift`, ca
 
 ## Sync
 
-Sync starts off. In **Settings → Sync**, select iCloud Drive, Google Drive or another Finder provider. Sign in through the provider and keep the chosen folder available offline. Select **New history** on the first Mac, then choose a parent folder. Impono creates an encrypted **Impono History** subfolder. On the other Mac choose **Join existing**, supply the key shown on the first Mac and select the same parent folder after its contents have downloaded.
+Sync starts off. In **Settings → Sync**, select a shared folder in iCloud Drive, Google Drive, OneDrive or another file provider. Sign in through the provider and keep the chosen folder available offline. The provider must support folder access and read/write operations on each device. On iOS, choose a provider available through Files.
 
-Both Macs share all retained clips. They check for changes roughly every 30 seconds while running. **Sync Now** runs a check immediately. Sync updates history without overwriting the receiving Mac’s live clipboard. File transport and delivery time depend on the provider. Keep a safe copy of the sync key. Disconnect stops future transfers and leaves encrypted files in place.
+1. Choose **New history** on the first device, then select a parent folder. Impono creates an encrypted **Impono History** subfolder.
+2. Wait until the provider has downloaded that folder on the other device. Choose **Join existing**, enter the key shown by **Show sync key** on the first device and select the same parent folder.
+3. Choose **Sync now** on both devices. A new copy should appear in the other history. Select it there to use it. Sync never automatically replaces the receiving device’s live clipboard.
 
-Deletion wins over stale replicas and the shortest connected retention period applies to shared records. Small authenticated deletion markers remain to prevent reimport. To remove the entire remote store, disconnect every Mac and remove the Impono History folder from the provider. Provider backups and trash may persist.
+Each connected device shares all retained clips. Impono checks roughly every 30 seconds while running, or while active on iOS. File transport and delivery time depend on the provider. Keep a safe copy of the sync key. Disconnect stops future transfers and leaves encrypted files in place.
+
+Deletion wins over stale replicas and the shortest connected retention period applies to shared records. Small authenticated deletion markers remain to prevent reimport. To remove the entire remote store, disconnect every device and remove the Impono History folder from the provider. Provider backups and trash may persist.
+
+## Preview clients
+
+### iPhone and iPad
+
+Open `iOS/ImponoMobile.xcodeproj` and select the Impono scheme with an iOS 17+ simulator. Use **Product → Run** for the app and **Product → Test** for the isolated pasteboard and encrypted merge tests. For hardware, select a signing team and a unique bundle identifier.
+
+Use **Save from clipboard** to import a copy. The play button optionally watches clipboard changes while the app is active. iOS may prompt for permission. Tap a card to copy, then use Paste in the destination app. Hold a card for plain text and deletion. The iOS app uses device model as the source for local imports and preserves the original app name on synced clips. Hardware keyboard shortcuts apply inside Impono. There is no global overlay, login startup, continuous background monitoring or cross-app keystroke injection on iOS. See [Apple’s background execution guidance](https://developer.apple.com/forums/thread/685525) and [paste control documentation](https://developer.apple.com/documentation/uikit/uipastecontrol).
+
+### Windows
+
+Use Windows 11 22H2 or newer on x64. Extract the entire preview ZIP and run `Impono.exe`. Enable recording in Settings. Left-click the tray icon or press **Ctrl+Shift+V** to open history. Right-click for the menu. Use Enter to paste or Shift+Enter for plain text. Windows Hello protects the interface when enabled. The local encryption key and sync key are protected by Windows DPAPI for the current user. [Clipboard exclusion markers](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats) and known password manager sources are skipped. The preview conservatively skips clipboard data carrying either Windows history or cloud policy marker.
+
+With .NET 10 SDK installed, build the self-contained Windows client from the repository root.
+
+```sh
+dotnet publish Windows/Client -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o .build/Windows/Impono
+```
+
+The Windows preview has been cross-compiled. Its desktop interactions still need a Windows test, especially focus restoration, Windows Hello, startup, multiple displays and paste into elevated apps. Windows link cards load page titles on request. File paths and rich formats can be platform-specific.
+
+### Sync compatibility checks
+
+Run `bash Scripts/check-sync.sh` on macOS with Swift and .NET 10. The test uses disposable keys and an isolated temporary directory. Swift and .NET exchange records in both directions, including Unicode, UTC dates, binary data and deletions. The test also checks wrong-key rejection. Production sync uses the existing Mac 1.0 format. Each file is an AES-GCM combined box authenticated with its exact filename. Records are binary property lists. The Windows client uses the MIT-licensed [plist-cil](https://github.com/claunia/plist-cil) library to read and write them. Test real providers using a separate folder and synthetic content before connecting an existing history.
 
 ## macOS release
 
@@ -68,7 +98,7 @@ The signed app is in `.build/Distribution/Build/Products/Release/`. Signing and 
 
 ## Development and release
 
-- `Core/` is the Foundation-only Swift package library for records, classification, privacy rules, filtering, navigation, retention and plain-text behavior. `App/` contains the macOS UI, system integrations and encrypted storage. Other operating systems need their own system adapters and interfaces.
+- `Core/` is the Foundation-only Swift package library for records, classification, privacy rules, filtering, navigation, retention and plain-text behavior. `App/` contains the macOS UI, system integrations and encrypted storage. The iOS client also compiles the shared vault, search parser and localizations. Windows uses a native .NET client and a portable archive library.
 - Run `swift test` and `swift test -c release`. The tests use temporary archives, synthetic content and an isolated pasteboard. To save offscreen UI renders, point `IMPONO_SNAPSHOTS` at an existing directory and run `swift test --filter InterfaceTests`.
 - Debug builds use the Apple Development signing identity specified in `Debug.xcconfig`. Set `DEVELOPMENT_TEAM = YOUR_TEAM_ID` in the ignored `Local.xcconfig` at the project root or select your team in Xcode. Use the same team, development certificate, bundle ID and output path across builds. Ad hoc signing can invalidate the saved event-posting grant after a rebuild.
 - Run `xcodebuild -project Impono.xcodeproj -scheme Impono -configuration Debug -derivedDataPath .build/Localized -destination platform=macOS build`. The app appears in `.build/Localized/Build/Products/Debug/`.

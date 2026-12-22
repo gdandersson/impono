@@ -25,3 +25,10 @@
 - Prepared macOS 1.0 (build 1) for GitHub. About now reads the installed version and build in all 19 languages.
 - Made Shift-Command-V the default in all builds, preserved custom shortcuts and removed the diagnostic launch argument.
 - Added release build instructions and excluded local signing settings, build output and user files from Git.
+
+Cross-platform previews (after macOS v1.0)
+- Shared encrypted history, retention, search, privacy checks and translations with a new iOS 17+ SwiftUI app. Added scoped Files access and localized Face ID prompts.
+- Added foreground capture, explicit clipboard import and restoration, configurable hardware keyboard actions, previews, filtering, device authentication and optional sync on iPhone and iPad.
+- Added a Windows 11 x64 WPF client with tray controls, clipboard monitoring, DPAPI-protected keys, Windows Hello, configurable hotkeys, direct paste, previews, retention, deletion and encrypted folder sync.
+- Updated sync instructions for devices in all 19 languages and added Windows and iOS build notes.
+- Added a Swift/.NET archive round-trip test and simulator tests for capture, protected items, images, lock enforcement, rich text, two-way merge and deletion.

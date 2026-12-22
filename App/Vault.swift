@@ -61,12 +61,21 @@ struct Folder: Codable, Sendable {
     init(provider: String, url: URL) throws {
         self.provider = provider
         name = url.lastPathComponent
+        #if os(iOS)
+        bookmark = try url.bookmarkData(options: .minimalBookmark, includingResourceValuesForKeys: nil, relativeTo: nil)
+        #else
         bookmark = try url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+        #endif
     }
 
     func access<T>(_ action: (URL) throws -> T) throws -> T {
         var stale = false
-        let url = try URL(resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutUI],
+        #if os(iOS)
+        let options: URL.BookmarkResolutionOptions = [.withoutUI]
+        #else
+        let options: URL.BookmarkResolutionOptions = [.withSecurityScope, .withoutUI]
+        #endif
+        let url = try URL(resolvingBookmarkData: bookmark, options: options,
                           relativeTo: nil, bookmarkDataIsStale: &stale)
         guard url.startAccessingSecurityScopedResource() else { throw StorageError.folder }
         defer { url.stopAccessingSecurityScopedResource() }

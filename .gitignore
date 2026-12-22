@@ -9,3 +9,7 @@ dist/
 *.p8
 *.p12
 *.provisionprofile
+
+**/bin/
+**/obj/
+.vs/

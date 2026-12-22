@@ -93,19 +93,19 @@
 "connected" = "Synkronisering slået til";
 "syncNow" = "Synkroniser nu";
 "disconnect" = "Afbryd";
-"connect" = "Tilslut en anden Mac";
-"joinInfo" = "Vælg samme mappe og indtast denne nøgle på den anden Mac. Hold nøglen hemmelig. Krypterede arkiver bevares efter afbrydelse.";
+"connect" = "Tilslut en anden enhed";
+"joinInfo" = "Vælg samme mappe og indtast denne nøgle på den anden enhed. Hold nøglen hemmelig. Krypterede arkiver bevares efter afbrydelse.";
 "keyCopied" = "Nøgle kopieret";
 "copyKey" = "Kopier nøgle";
 "showKey" = "Vis synkroniseringsnøgle";
 "syncOff" = "Synkronisering slået fra";
 "service" = "Tjeneste";
 "other" = "Anden mappe";
-"folderInfo" = "Vælg en mappe hos udbyderen i Finder. Gør den tilgængelig offline på alle Mac-computere. Udbyderen overfører arkiverne.";
+"folderInfo" = "Vælg en mappe hos udbyderen. Gør den tilgængelig offline på alle enheder. Udbyderen overfører arkiverne.";
 "setup" = "Indstilling";
 "create" = "Ny historik";
 "join" = "Brug eksisterende";
-"enterKey" = "Nøgle fra den anden Mac";
+"enterKey" = "Nøgle fra den anden enhed";
 "syncInfo" = "Hele historikken med billeder og appnavne deles som krypterede arkiver. Sletninger og korteste opbevaringstid gælder alle tilsluttede enheder.";
 "choose" = "Vælg mappe og slå synkronisering til…";
 "enableSync" = "Slå synkronisering til";
@@ -133,7 +133,7 @@
 
 "keychain" = "Ingen adgang til Nøglering (%@).";
 "missingKey" = "Lokal nøgle mangler. Tjek adgangen til Nøglering.";
-"wrongKey" = "Forkert nøgle. Brug nøglen fra den anden Mac.";
+"wrongKey" = "Forkert nøgle. Brug nøglen fra den anden enhed.";
 "folderError" = "Vælg synkroniseringsmappen igen for at få adgang.";
 "invalidFile" = "Kunne ikke læse et krypteret historikarkiv.";
 "notFound" = "Ingen historik fundet. Vælg mappen med Impono History, og vent på overførslen.";
@@ -147,3 +147,5 @@
 "about" = "Om";
 "aboutCredit" = "Udviklet af Daniel Andersson og udgivet under MIT-licensen. Læs mere på %@";
 "versionBuild" = "Version %@ (build %@)";
+"saveClipboard" = "Gem fra udklipsholder";
+"mobileTip" = "Tryk på et klip for at kopiere det, og indsæt det i en anden app. Hold fingeren på klippet for flere valg.";

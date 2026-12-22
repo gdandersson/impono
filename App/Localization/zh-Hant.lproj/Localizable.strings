@@ -93,19 +93,19 @@
 "connected" = "已啟用同步";
 "syncNow" = "立即同步";
 "disconnect" = "中斷連線";
-"connect" = "連接另一部 Mac";
-"joinInfo" = "在另一部 Mac 上選擇相同的檔案夾並輸入此密鑰。請妥善保管密鑰。中斷連線後，加密檔案仍會保留在檔案夾中。";
+"connect" = "連接另一部裝置";
+"joinInfo" = "在另一部裝置上選擇相同的檔案夾並輸入此密鑰。請妥善保管密鑰。中斷連線後，加密檔案仍會保留在檔案夾中。";
 "keyCopied" = "已拷貝密鑰";
 "copyKey" = "拷貝密鑰";
 "showKey" = "顯示同步密鑰";
 "syncOff" = "同步已關閉";
 "service" = "服務";
 "other" = "其他檔案夾";
-"folderInfo" = "在 Finder 中選擇服務供應商的檔案夾，並確保每部 Mac 都能離線取用。檔案由供應商傳輸。";
+"folderInfo" = "選擇服務供應商的檔案夾，並確保每部裝置都能離線取用。檔案由供應商傳輸。";
 "setup" = "設定方式";
 "create" = "新增歷史記錄";
 "join" = "加入現有歷史記錄";
-"enterKey" = "另一部 Mac 的同步密鑰";
+"enterKey" = "另一部裝置的同步密鑰";
 "syncInfo" = "同步會以加密檔案分享所有歷史記錄，包含影像和 App 名稱。刪除操作和最短保留期限適用於所有已連接的裝置。";
 "choose" = "選擇檔案夾並啟用同步…";
 "enableSync" = "啟用同步";
@@ -133,7 +133,7 @@
 
 "keychain" = "無法取用鑰匙圈（%@）。";
 "missingKey" = "本機歷史記錄密鑰無法使用。請檢查鑰匙圈取用權限。";
-"wrongKey" = "同步密鑰錯誤。請輸入另一部 Mac 的密鑰。";
+"wrongKey" = "同步密鑰錯誤。請輸入另一部裝置的密鑰。";
 "folderError" = "請重新選擇同步檔案夾以恢復取用權限。";
 "invalidFile" = "無法讀取加密的歷史記錄檔案。";
 "notFound" = "找不到歷史記錄。請選擇包含 Impono History 的檔案夾並等待下載完成。";
@@ -147,3 +147,5 @@
 "about" = "關於";
 "aboutCredit" = "由 Daniel Andersson 開發，採用 MIT 授權條款。更多資訊請參閱 %@";
 "versionBuild" = "版本 %@（組建編號 %@）";
+"saveClipboard" = "從剪貼板儲存";
+"mobileTip" = "點一下項目即可拷貝，然後在其他 App 中貼上。按住可查看更多選項。";

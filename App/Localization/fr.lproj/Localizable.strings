@@ -93,19 +93,19 @@
 "connected" = "Synchronisation activée";
 "syncNow" = "Synchroniser";
 "disconnect" = "Déconnecter";
-"connect" = "Connecter un autre Mac";
-"joinInfo" = "Choisissez le même dossier et saisissez cette clé sur l’autre Mac. Gardez-la secrète. Les fichiers chiffrés restent après la déconnexion.";
+"connect" = "Connecter un autre appareil";
+"joinInfo" = "Choisissez le même dossier et saisissez cette clé sur l’autre appareil. Gardez-la secrète. Les fichiers chiffrés restent après la déconnexion.";
 "keyCopied" = "Clé copiée";
 "copyKey" = "Copier la clé";
 "showKey" = "Afficher la clé";
 "syncOff" = "Synchronisation désactivée";
 "service" = "Service";
 "other" = "Autre dossier";
-"folderInfo" = "Dans le Finder, choisissez un dossier de votre fournisseur. Gardez-le accessible hors ligne sur chaque Mac. Le fournisseur transfère les fichiers.";
+"folderInfo" = "Choisissez un dossier de votre fournisseur. Gardez-le accessible hors ligne sur chaque appareil. Le fournisseur transfère les fichiers.";
 "setup" = "Configuration";
 "create" = "Nouvel historique";
 "join" = "Rejoindre un historique";
-"enterKey" = "Clé de l’autre Mac";
+"enterKey" = "Clé de l’autre appareil";
 "syncInfo" = "Tout l’historique, images et noms des apps compris, est partagé sous forme de fichiers chiffrés. Les suppressions et la durée de conservation la plus courte s’appliquent à tous les appareils connectés.";
 "choose" = "Choisir un dossier et activer la synchronisation…";
 "enableSync" = "Activer la synchronisation";
@@ -133,7 +133,7 @@
 
 "keychain" = "Échec de l’accès au trousseau (%@).";
 "missingKey" = "Clé locale indisponible. Vérifiez l’accès au trousseau.";
-"wrongKey" = "Clé incorrecte. Saisissez celle de l’autre Mac.";
+"wrongKey" = "Clé incorrecte. Saisissez celle de l’autre appareil.";
 "folderError" = "Choisissez à nouveau le dossier de synchronisation pour rétablir l’accès.";
 "invalidFile" = "Impossible de lire un fichier d’historique chiffré.";
 "notFound" = "Aucun historique trouvé. Choisissez le dossier contenant Impono History et attendez la fin du téléchargement.";
@@ -147,3 +147,5 @@
 "about" = "À propos";
 "aboutCredit" = "Créé par Daniel Andersson et distribué sous licence MIT. En savoir plus sur %@";
 "versionBuild" = "Version %@ (build %@)";
+"saveClipboard" = "Enregistrer le presse-papiers";
+"mobileTip" = "Touchez un élément pour le copier, puis collez-le dans une autre app. Maintenez le doigt dessus pour plus d’options.";

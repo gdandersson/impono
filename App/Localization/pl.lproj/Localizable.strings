@@ -93,19 +93,19 @@
 "connected" = "Synchronizacja włączona";
 "syncNow" = "Synchronizuj teraz";
 "disconnect" = "Odłącz";
-"connect" = "Połącz kolejnego Maca";
-"joinInfo" = "Na drugim Macu wybierz ten sam folder i wpisz ten klucz. Zachowaj go w tajemnicy. Po odłączeniu zaszyfrowane pliki pozostaną w folderze.";
+"connect" = "Połącz kolejne urządzenie";
+"joinInfo" = "Na drugim urządzeniu wybierz ten sam folder i wpisz ten klucz. Zachowaj go w tajemnicy. Po odłączeniu zaszyfrowane pliki pozostaną w folderze.";
 "keyCopied" = "Skopiowano klucz";
 "copyKey" = "Kopiuj klucz";
 "showKey" = "Pokaż klucz";
 "syncOff" = "Synchronizacja wyłączona";
 "service" = "Usługa";
 "other" = "Inny folder";
-"folderInfo" = "W Finderze wybierz folder dostawcy. Udostępnij go offline na każdym Macu. Dostawca przesyła pliki.";
+"folderInfo" = "Wybierz folder dostawcy. Udostępnij go offline na każdym urządzeniu. Dostawca przesyła pliki.";
 "setup" = "Konfiguracja";
 "create" = "Nowa historia";
 "join" = "Użyj istniejącej";
-"enterKey" = "Klucz z drugiego Maca";
+"enterKey" = "Klucz z drugiego urządzenia";
 "syncInfo" = "Cała historia z obrazami i nazwami aplikacji jest udostępniana w zaszyfrowanych plikach. Usuwanie i najkrótszy okres przechowywania dotyczą wszystkich połączonych urządzeń.";
 "choose" = "Wybierz folder i włącz synchronizację…";
 "enableSync" = "Włącz synchronizację";
@@ -133,7 +133,7 @@
 
 "keychain" = "Błąd dostępu do pęku kluczy (%@).";
 "missingKey" = "Brak lokalnego klucza. Sprawdź dostęp do pęku kluczy.";
-"wrongKey" = "Błędny klucz. Wpisz klucz z drugiego Maca.";
+"wrongKey" = "Błędny klucz. Wpisz klucz z drugiego urządzenia.";
 "folderError" = "Wybierz ponownie folder synchronizacji, aby odzyskać dostęp.";
 "invalidFile" = "Nie można odczytać zaszyfrowanego pliku historii.";
 "notFound" = "Nie znaleziono historii. Wybierz folder zawierający Impono History i poczekaj na pobranie.";
@@ -147,3 +147,5 @@
 "about" = "O aplikacji";
 "aboutCredit" = "Autorem jest Daniel Andersson. Aplikacja jest dostępna na licencji MIT. Więcej informacji na %@";
 "versionBuild" = "Wersja %@ (kompilacja %@)";
+"saveClipboard" = "Zapisz ze schowka";
+"mobileTip" = "Stuknij element, aby go skopiować, a następnie wklej go w innej aplikacji. Przytrzymaj, aby zobaczyć więcej opcji.";

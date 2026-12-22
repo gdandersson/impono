@@ -23,28 +23,6 @@ extension Color {
 }
 
 extension Kind {
-    var title: String {
-        switch self {
-        case .text: tr(.text)
-        case .image: tr(.image)
-        case .code: tr(.code)
-        case .link: tr(.link)
-        case .color: tr(.color)
-        case .file: tr(.file)
-        }
-    }
-
-    var icon: String {
-        switch self {
-        case .text: "text.alignleft"
-        case .code: "chevron.left.forwardslash.chevron.right"
-        case .link: "link"
-        case .color: "paintpalette.fill"
-        case .image: "photo"
-        case .file: "doc"
-        }
-    }
-
     var tint: Color {
         switch self {
         case .text: .mintInk

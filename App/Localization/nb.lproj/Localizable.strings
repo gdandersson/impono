@@ -93,19 +93,19 @@
 "connected" = "Synkronisering på";
 "syncNow" = "Synkroniser nå";
 "disconnect" = "Koble fra";
-"connect" = "Koble til en annen Mac";
-"joinInfo" = "Velg samme mappe og skriv inn denne nøkkelen på den andre Macen. Hold nøkkelen hemmelig. Krypterte filer blir liggende etter frakobling.";
+"connect" = "Koble til en annen enhet";
+"joinInfo" = "Velg samme mappe og skriv inn denne nøkkelen på den andre enheten. Hold nøkkelen hemmelig. Krypterte filer blir liggende etter frakobling.";
 "keyCopied" = "Nøkkel kopiert";
 "copyKey" = "Kopier nøkkel";
 "showKey" = "Vis synkroniseringsnøkkel";
 "syncOff" = "Synkronisering av";
 "service" = "Tjeneste";
 "other" = "Annen mappe";
-"folderInfo" = "Velg en mappe hos leverandøren i Finder. Gjør den tilgjengelig frakoblet på alle Macene. Leverandøren overfører filene.";
+"folderInfo" = "Velg en mappe hos leverandøren. Gjør den tilgjengelig frakoblet på alle enhetene. Leverandøren overfører filene.";
 "setup" = "Oppsett";
 "create" = "Ny historikk";
 "join" = "Bruk eksisterende";
-"enterKey" = "Nøkkel fra den andre Macen";
+"enterKey" = "Nøkkel fra den andre enheten";
 "syncInfo" = "Hele historikken, inkludert bilder og appnavn, synkroniseres som krypterte filer. Slettinger og korteste lagringstid gjelder alle tilkoblede enheter.";
 "choose" = "Velg mappe og aktiver synkronisering…";
 "enableSync" = "Aktiver synkronisering";
@@ -133,7 +133,7 @@
 
 "keychain" = "Ingen tilgang til Nøkkelring (%@).";
 "missingKey" = "Lokal historikknøkkel mangler. Sjekk tilgangen til Nøkkelring.";
-"wrongKey" = "Feil nøkkel. Bruk nøkkelen fra den andre Macen.";
+"wrongKey" = "Feil nøkkel. Bruk nøkkelen fra den andre enheten.";
 "folderError" = "Velg synkroniseringsmappen på nytt for å få tilgang.";
 "invalidFile" = "Kunne ikke lese en kryptert historikkfil.";
 "notFound" = "Fant ingen historikk. Velg mappen som inneholder Impono History, og vent på nedlastingen.";
@@ -147,3 +147,5 @@
 "about" = "Om";
 "aboutCredit" = "Utviklet av Daniel Andersson og utgitt under MIT-lisensen. Les mer på %@";
 "versionBuild" = "Versjon %@ (bygg %@)";
+"saveClipboard" = "Lagre fra utklippstavlen";
+"mobileTip" = "Trykk på et utklipp for å kopiere det, og lim det inn i en annen app. Hold inne for flere valg.";

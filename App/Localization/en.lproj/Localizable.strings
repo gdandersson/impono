@@ -93,19 +93,19 @@
 "connected" = "Sync enabled";
 "syncNow" = "Sync now";
 "disconnect" = "Disconnect";
-"connect" = "Connect another Mac";
-"joinInfo" = "Choose the same folder and enter this key on the other Mac. Keep the key private. Disconnecting leaves encrypted files in the folder.";
+"connect" = "Connect another device";
+"joinInfo" = "Choose the same folder and enter this key on the other device. Keep the key private. Disconnecting leaves encrypted files in the folder.";
 "keyCopied" = "Key copied";
 "copyKey" = "Copy key";
 "showKey" = "Show sync key";
 "syncOff" = "Sync is off";
 "service" = "Service";
 "other" = "Other folder";
-"folderInfo" = "Choose a folder in your provider’s Finder location. Keep it available offline on each Mac. Your provider transfers the files.";
+"folderInfo" = "Choose a folder from your provider. Keep it available offline on each device. Your provider transfers the files.";
 "setup" = "Setup";
 "create" = "New history";
 "join" = "Join existing";
-"enterKey" = "Sync key from the other Mac";
+"enterKey" = "Sync key from the other device";
 "syncInfo" = "Sync shares all saved history, including images and app names, as encrypted files. Deletions and the shortest retention period apply to all connected devices.";
 "choose" = "Choose folder and enable sync…";
 "enableSync" = "Enable sync";
@@ -133,7 +133,7 @@
 
 "keychain" = "Keychain access failed (%@).";
 "missingKey" = "Local history key unavailable. Check Keychain access.";
-"wrongKey" = "Wrong sync key. Enter the key from the other Mac.";
+"wrongKey" = "Wrong sync key. Enter the key from the other device.";
 "folderError" = "Choose the sync folder again to restore access.";
 "invalidFile" = "Could not read an encrypted history file.";
 "notFound" = "No history found. Select the folder containing Impono History and wait for it to download.";
@@ -147,3 +147,5 @@
 "about" = "About";
 "aboutCredit" = "Created by Daniel Andersson and licensed under the MIT license. Read more at %@";
 "versionBuild" = "Version %@ (Build %@)";
+"saveClipboard" = "Save from clipboard";
+"mobileTip" = "Tap a clip to copy it, then paste in another app. Touch and hold for more options.";

@@ -93,19 +93,19 @@
 "connected" = "Synkronointi käytössä";
 "syncNow" = "Synkronoi nyt";
 "disconnect" = "Katkaise yhteys";
-"connect" = "Yhdistä toinen Mac";
-"joinInfo" = "Valitse sama kansio ja syötä tämä avain toisella Macilla. Pidä avain salassa. Salatut tiedostot jäävät kansioon yhteyden katkaisun jälkeen.";
+"connect" = "Yhdistä toinen laite";
+"joinInfo" = "Valitse sama kansio ja syötä tämä avain toisella laitteella. Pidä avain salassa. Salatut tiedostot jäävät kansioon yhteyden katkaisun jälkeen.";
 "keyCopied" = "Avain kopioitu";
 "copyKey" = "Kopioi avain";
 "showKey" = "Näytä synkronointiavain";
 "syncOff" = "Synkronointi pois käytöstä";
 "service" = "Palvelu";
 "other" = "Muu kansio";
-"folderInfo" = "Valitse palveluntarjoajan kansio Finderissa. Pidä se käytettävissä ilman verkkoyhteyttä kaikilla Maceilla. Palveluntarjoaja siirtää tiedostot.";
+"folderInfo" = "Valitse palveluntarjoajan kansio. Pidä se käytettävissä ilman verkkoyhteyttä kaikilla laitteilla. Palveluntarjoaja siirtää tiedostot.";
 "setup" = "Käyttöönotto";
 "create" = "Uusi historia";
 "join" = "Liity olemassa olevaan";
-"enterKey" = "Toisen Macin synkronointiavain";
+"enterKey" = "Toisen laitteen synkronointiavain";
 "syncInfo" = "Koko historia kuvineen ja appien nimineen jaetaan salattuina tiedostoina. Poistot ja lyhin säilytysaika koskevat kaikkia yhdistettyjä laitteita.";
 "choose" = "Valitse kansio ja ota synkronointi käyttöön…";
 "enableSync" = "Ota synkronointi käyttöön";
@@ -133,7 +133,7 @@
 
 "keychain" = "Avainnipun käyttö epäonnistui (%@).";
 "missingKey" = "Paikallinen avain puuttuu. Tarkista avainnipun käyttöoikeus.";
-"wrongKey" = "Väärä avain. Syötä toisen Macin avain.";
+"wrongKey" = "Väärä avain. Syötä toisen laitteen avain.";
 "folderError" = "Palauta käyttöoikeus valitsemalla synkronointikansio uudelleen.";
 "invalidFile" = "Salattua historiatiedostoa ei voitu lukea.";
 "notFound" = "Historiaa ei löytynyt. Valitse Impono History -kansion sisältävä kansio ja odota latausta.";
@@ -147,3 +147,5 @@
 "about" = "Tietoja";
 "aboutCredit" = "Sovelluksen on kehittänyt Daniel Andersson, ja se on julkaistu MIT-lisenssillä. Lue lisää osoitteessa %@";
 "versionBuild" = "Versio %@ (koontiversio %@)";
+"saveClipboard" = "Tallenna leikepöydältä";
+"mobileTip" = "Kopioi leike napauttamalla sitä ja sijoita se toiseen appiin. Näet lisää vaihtoehtoja painamalla pitkään.";

@@ -93,19 +93,19 @@
 "connected" = "Synchronisierung aktiv";
 "syncNow" = "Jetzt synchronisieren";
 "disconnect" = "Trennen";
-"connect" = "Weiteren Mac verbinden";
-"joinInfo" = "Wähle auf dem anderen Mac denselben Ordner und gib diesen Schlüssel ein. Halte ihn geheim. Beim Trennen bleiben verschlüsselte Dateien erhalten.";
+"connect" = "Weiteres Gerät verbinden";
+"joinInfo" = "Wähle auf dem anderen Gerät denselben Ordner und gib diesen Schlüssel ein. Halte ihn geheim. Beim Trennen bleiben verschlüsselte Dateien erhalten.";
 "keyCopied" = "Schlüssel kopiert";
 "copyKey" = "Schlüssel kopieren";
 "showKey" = "Schlüssel anzeigen";
 "syncOff" = "Synchronisierung aus";
 "service" = "Dienst";
 "other" = "Anderer Ordner";
-"folderInfo" = "Wähle im Finder einen Ordner deines Anbieters. Halte ihn auf jedem Mac offline verfügbar. Der Anbieter überträgt die Dateien.";
+"folderInfo" = "Wähle einen Ordner deines Anbieters. Halte ihn auf jedem Gerät offline verfügbar. Der Anbieter überträgt die Dateien.";
 "setup" = "Einrichtung";
 "create" = "Neuer Verlauf";
 "join" = "Vorhandenen nutzen";
-"enterKey" = "Schlüssel vom anderen Mac";
+"enterKey" = "Schlüssel vom anderen Gerät";
 "syncInfo" = "Der gesamte Verlauf mit Bildern und App-Namen wird verschlüsselt geteilt. Löschungen und die kürzeste Aufbewahrungsfrist gelten für alle verbundenen Geräte.";
 "choose" = "Ordner wählen und Synchronisierung aktivieren…";
 "enableSync" = "Synchronisierung aktivieren";
@@ -133,7 +133,7 @@
 
 "keychain" = "Schlüsselbundzugriff fehlgeschlagen (%@).";
 "missingKey" = "Lokaler Schlüssel fehlt. Prüfe den Schlüsselbundzugriff.";
-"wrongKey" = "Falscher Schlüssel. Gib den Schlüssel vom anderen Mac ein.";
+"wrongKey" = "Falscher Schlüssel. Gib den Schlüssel vom anderen Gerät ein.";
 "folderError" = "Wähle den Sync-Ordner erneut, um Zugriff zu erhalten.";
 "invalidFile" = "Verschlüsselte Verlaufsdatei nicht lesbar.";
 "notFound" = "Kein Verlauf gefunden. Wähle den Ordner mit Impono History und warte auf den Download.";
@@ -147,3 +147,5 @@
 "about" = "Info";
 "aboutCredit" = "Entwickelt von Daniel Andersson und unter der MIT-Lizenz veröffentlicht. Mehr unter %@";
 "versionBuild" = "Version %@ (Build %@)";
+"saveClipboard" = "Aus Zwischenablage sichern";
+"mobileTip" = "Tippe zum Kopieren auf einen Eintrag und füge ihn in einer anderen App ein. Halte ihn für weitere Optionen gedrückt.";

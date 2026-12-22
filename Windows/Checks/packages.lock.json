@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "dependencies": {
+    "net10.0": {
+      "plist-cil": {
+        "type": "Transitive",
+        "resolved": "3.0.20",
+        "contentHash": "YKQa3RNd2Jcilu060BF26Sb+4ZPmJ7W1VjbfrXSZI6dRPyw8GtjYtuGkF1J3VsnhnZe50AlNoF/x21fC/+M5cA=="
+      },
+      "sync": {
+        "type": "Project",
+        "dependencies": {
+          "plist-cil": "[3.0.20, )"
+        }
+      }
+    }
+  }
+}

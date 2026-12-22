@@ -1,0 +1,285 @@
+import Foundation
+import CryptoKit
+import Security
+#if SWIFT_PACKAGE
+import ImponoCore
+#endif
+
+enum StorageError: LocalizedError {
+    case keychain(OSStatus), missingKey, wrongKey, folder, invalid, notFound
+    var errorDescription: String? {
+        switch self {
+        case .keychain(let status): return tr(.keychain, String(status))
+        case .missingKey: return tr(.missingKey)
+        case .wrongKey: return tr(.wrongKey)
+        case .folder: return tr(.folderError)
+        case .invalid: return tr(.invalidFile)
+        case .notFound: return tr(.notFound)
+        }
+    }
+}
+
+enum Keys {
+    static func random() -> Data {
+        SymmetricKey(size: .bits256).withUnsafeBytes { Data($0) }
+    }
+
+    private static func query(_ name: String) -> [String: Any] {
+        [kSecClass as String: kSecClassGenericPassword,
+         kSecAttrService as String: Bundle.main.bundleIdentifier ?? "app.impono.mac",
+         kSecAttrAccount as String: name]
+    }
+
+    static func read(_ name: String) throws -> Data? {
+        var request = query(name)
+        request[kSecReturnData as String] = true
+        var item: CFTypeRef?
+        let status = SecItemCopyMatching(request as CFDictionary, &item)
+        if status == errSecItemNotFound { return nil }
+        guard status == errSecSuccess, let data = item as? Data, data.count == 32 else {
+            throw StorageError.keychain(status)
+        }
+        return data
+    }
+
+    static func save(_ data: Data, as name: String) throws {
+        var request = query(name)
+        request[kSecValueData as String] = data
+        var status = SecItemAdd(request as CFDictionary, nil)
+        if status == errSecDuplicateItem {
+            status = SecItemUpdate(query(name) as CFDictionary, [kSecValueData as String: data] as CFDictionary)
+        }
+        guard status == errSecSuccess else { throw StorageError.keychain(status) }
+    }
+}
+
+struct Folder: Codable, Sendable {
+    let provider: String
+    let bookmark: Data
+    let name: String
+
+    init(provider: String, url: URL) throws {
+        self.provider = provider
+        name = url.lastPathComponent
+        bookmark = try url.bookmarkData(options: .withSecurityScope, includingResourceValuesForKeys: nil, relativeTo: nil)
+    }
+
+    func access<T>(_ action: (URL) throws -> T) throws -> T {
+        var stale = false
+        let url = try URL(resolvingBookmarkData: bookmark, options: [.withSecurityScope, .withoutUI],
+                          relativeTo: nil, bookmarkDataIsStale: &stale)
+        guard url.startAccessingSecurityScopedResource() else { throw StorageError.folder }
+        defer { url.stopAccessingSecurityScopedResource() }
+        return try action(url.appendingPathComponent("Impono History", isDirectory: true))
+    }
+}
+
+/// Each file is independently authenticated, including its ID and purpose.
+struct Archive {
+    let root: URL
+    let key: SymmetricKey
+    let files = FileManager.default
+
+    init(_ url: URL, secret: Data, create: Bool = true) throws {
+        guard secret.count == 32 else { throw StorageError.wrongKey }
+        root = url
+        key = SymmetricKey(data: secret)
+        let sentinel = root.appendingPathComponent("key.impono")
+        if files.fileExists(atPath: root.path) {
+            guard try root.resourceValues(forKeys: [.isSymbolicLinkKey]).isSymbolicLink != true else { throw StorageError.folder }
+        }
+        if files.fileExists(atPath: sentinel.path) {
+            do { _ = try open(sentinel) } catch { throw StorageError.wrongKey }
+        } else {
+            guard create else { throw StorageError.notFound }
+            try files.createDirectory(at: root, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
+            guard try ids().isEmpty, try ids(deleted: true).isEmpty else { throw StorageError.notFound }
+            try seal(Data(), sentinel)
+        }
+    }
+
+    func url(_ id: UUID, deleted: Bool = false) -> URL {
+        root.appendingPathComponent(id.uuidString + (deleted ? ".removed" : ".clip"))
+    }
+
+    func seal(_ data: Data, _ destination: URL) throws {
+        let box = try AES.GCM.seal(data, using: key, authenticating: Data(destination.lastPathComponent.utf8))
+        guard let combined = box.combined else { throw StorageError.invalid }
+        try combined.write(to: destination, options: .atomic)
+    }
+
+    func open(_ url: URL) throws -> Data {
+        let attributes = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
+        guard attributes.isRegularFile == true, attributes.isSymbolicLink != true,
+              (attributes.fileSize ?? 0) <= 160 * 1024 * 1024 else { throw StorageError.invalid }
+        let box = try AES.GCM.SealedBox(combined: Data(contentsOf: url))
+        return try AES.GCM.open(box, using: key, authenticating: Data(url.lastPathComponent.utf8))
+    }
+
+    func ids(deleted: Bool = false) throws -> Set<UUID> {
+        let suffix = deleted ? "removed" : "clip"
+        return Set(try files.contentsOfDirectory(at: root, includingPropertiesForKeys: nil).compactMap {
+            $0.pathExtension == suffix ? UUID(uuidString: $0.deletingPathExtension().lastPathComponent) : nil
+        })
+    }
+
+    func load(_ id: UUID) throws -> Clip {
+        let clip = try PropertyListDecoder().decode(Clip.self, from: open(url(id)))
+        guard clip.id == id else { throw StorageError.invalid }
+        return clip
+    }
+
+    func put(_ clip: Clip) throws {
+        try seal(PropertyListEncoder().encode(clip), url(clip.id))
+    }
+
+    func remove(_ id: UUID) throws {
+        let marker = url(id, deleted: true)
+        if !files.fileExists(atPath: marker.path) { try seal(Data(), marker) }
+        let file = url(id)
+        if files.fileExists(atPath: file.path) { try files.removeItem(at: file) }
+    }
+}
+
+/// Only summaries stay in memory. All file operations are serialized off the UI thread.
+actor Vault {
+    private var archive: Archive?
+    private var rows: [UUID: Summary] = [:]
+    private var revision = 0
+
+    struct Snapshot: Sendable {
+        let revision: Int
+        let rows: [Summary]
+    }
+
+    func start(days: Int) throws -> Snapshot {
+        let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
+                                               appropriateFor: nil, create: true)
+        var url = base.appendingPathComponent("Impono/History", isDirectory: true)
+        var secret = try Keys.read("Local History")
+        if secret == nil {
+            if FileManager.default.fileExists(atPath: url.appendingPathComponent("key.impono").path) {
+                throw StorageError.missingKey
+            }
+            let generated = Keys.random()
+            try Keys.save(generated, as: "Local History")
+            secret = generated
+        }
+        guard let secret else { throw StorageError.missingKey }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = true
+        let store = try Archive(url, secret: secret)
+        try url.setResourceValues(values)
+        return try initialize(store, days: days)
+    }
+
+    func initialize(_ store: Archive, days: Int) throws -> Snapshot {
+        archive = store
+        rows = [:]
+        let removed = try store.ids(deleted: true)
+        for id in try store.ids() {
+            if removed.contains(id) {
+                _ = try store.open(store.url(id, deleted: true))
+                try store.remove(id)
+            } else {
+                rows[id] = try store.load(id).summary
+            }
+        }
+        return try prune(days)
+    }
+
+    private func local() throws -> Archive {
+        guard let archive else { throw StorageError.missingKey }
+        return archive
+    }
+
+    private func snapshot() -> Snapshot {
+        revision += 1
+        return Snapshot(revision: revision, rows: rows.values.sorted { $0.date > $1.date })
+    }
+
+    func insert(_ clip: Clip) throws -> Snapshot {
+        try local().put(clip)
+        rows[clip.id] = clip.summary
+        return snapshot()
+    }
+
+    func fetch(_ id: UUID) throws -> Clip {
+        guard rows[id] != nil else { throw StorageError.invalid }
+        return try local().load(id)
+    }
+
+    func delete(_ ids: Set<UUID>) throws -> Snapshot {
+        let store = try local()
+        for id in ids {
+            try store.remove(id)
+            rows[id] = nil
+        }
+        return snapshot()
+    }
+
+    func prune(_ days: Int) throws -> Snapshot {
+        let cutoff = History.cutoff(days: days)
+        return try delete(Set(rows.values.filter { $0.date < cutoff }.map(\.id)))
+    }
+
+    func prepare(_ folder: Folder, key: Data, joining: Bool) throws {
+        try folder.access { url in
+            _ = try Archive(url, secret: key, create: !joining)
+        }
+    }
+
+    func sync(_ folder: Folder, key: Data, days: Int) throws -> Snapshot {
+        try folder.access { url in
+            var error: NSError?
+            var result: Result<Snapshot, Error>?
+            NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &error) { url in
+                result = Result { try merge(Archive(url, secret: key, create: false), days: days) }
+            }
+            if let error { throw error }
+            guard let result else { throw StorageError.folder }
+            return try result.get()
+        }
+    }
+
+    // Immutable IDs make retries idempotent. Deletions win over stale offline replicas.
+    func merge(_ remote: Archive, days: Int) throws -> Snapshot {
+        let store = try local()
+        let removed = try store.ids(deleted: true)
+        let remoteRemoved = try remote.ids(deleted: true)
+        let remoteIDs = try remote.ids()
+        for id in remoteRemoved.intersection(Set(rows.keys).union(remoteIDs)) {
+            try Task.checkCancellation()
+            _ = try remote.open(remote.url(id, deleted: true))
+            try store.remove(id)
+            rows[id] = nil
+            if remoteIDs.contains(id) { try remote.remove(id) }
+        }
+        let cutoff = History.cutoff(days: days)
+        for id in remoteIDs.subtracting(remoteRemoved) {
+            try Task.checkCancellation()
+            if removed.contains(id) {
+                try remote.remove(id)
+            } else if rows[id] == nil {
+                let clip = try remote.load(id)
+                if clip.date < cutoff {
+                    try remote.remove(id)
+                } else {
+                    try store.put(clip)
+                    rows[id] = clip.summary
+                }
+            }
+        }
+        for row in Array(rows.values) {
+            try Task.checkCancellation()
+            if row.date < cutoff {
+                try store.remove(row.id)
+                rows[row.id] = nil
+                if remoteIDs.contains(row.id) { try remote.remove(row.id) }
+            } else if !remoteIDs.contains(row.id) {
+                try remote.put(store.load(row.id))
+            }
+        }
+        return snapshot()
+    }
+}

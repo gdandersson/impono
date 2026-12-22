@@ -1,0 +1,27 @@
+2026-12-22
+- Started Impono as a sandboxed macOS menu bar app with a portable Swift history core.
+- Added opt-in clipboard capture, a visible recording indicator, pause/resume, private-marker exclusions, and source app and time metadata.
+- Added encrypted local history, configurable retention (30 days by default), individual removal and clear history.
+- Added a bottom overlay with searchable type filters, arrow navigation, image thumbnails, hex swatches, code, files and on-demand web previews.
+- Added configurable history and paste shortcuts, plain-text paste, manual paste fallback, and opt-in start at login.
+- Added optional Touch ID or Mac account password protection with automatic locking and guarded settings.
+- Added opt-in encrypted history sync through user-selected iCloud Drive, Google Drive and other provider folders, with key validation and deletion propagation.
+- Added the Mac app icon, onboarding, privacy policy, privacy manifest, App Sandbox entitlements and Debug and Release Xcode configurations.
+- Added Swift tests for classification, navigation, privacy, encryption, persistence, syncing, isolated pasteboard behavior, keyboard focus, locking and UI layout.
+- Verified signed local bundles and removed the debugger entitlement from Release. Added HTML-only and RTFD conversion for plain paste, image preservation tests, and setup and release documentation.
+- Added system appearance support and localized the macOS interface in the 19 requested languages, including Norwegian Bokmål and both Chinese scripts.
+- Made left-click open history and right-click or Control-click open the menu. Added pause/resume beside Settings and a Quit button in Settings.
+- Added translation coverage and menu routing tests. Checked light and dark layouts and keyboard navigation in all 19 languages, including right-to-left navigation in Hebrew.
+- Expanded history across the full display width, including wide and secondary screens.
+- Return and Shift-Return now request macOS paste access when needed, restore the original app’s focus and send Command-V after dismissing history.
+- Added typed category filters, optional search terms after categories and live localized timestamps that switch to exact date and time after 24 hours.
+- Added a persistent language picker for all 19 languages with System default selected on first use.
+- Documented search, paste access, language selection and timestamp behavior. Added tests for display width, filter parsing, language persistence, the date cutoff and paste key events.
+- Fixed the development signing configuration after macOS rejected Impono’s event-posting permission on an ad hoc rebuild. Debug now uses a stable Apple Development identity and a local team setting.
+- Distinguished denied paste access from lost app focus, added localized recovery guidance and a Finder shortcut for the running app, and added a Debug permission check and regression test.
+- Verified macOS event-posting access on the running Debug build. An isolated integration build delivered a Return-triggered paste at the caret in a separate AppKit text view using a named test clipboard.
+- Unified the menu bar, History, Settings and welcome screen around the existing clipboard symbol. In-app icons use adaptive teal and mint and mirror the filled and outlined capture states.
+- Added Settings → About with Daniel Andersson’s MIT license credit and a clickable GitHub link in all 19 languages.
+- Prepared macOS 1.0 (build 1) for GitHub. About now reads the installed version and build in all 19 languages.
+- Made Shift-Command-V the default in all builds, preserved custom shortcuts and removed the diagnostic launch argument.
+- Added release build instructions and excluded local signing settings, build output and user files from Git.

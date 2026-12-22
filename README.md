@@ -104,7 +104,36 @@ For server integration tests, install `asyncssh` and `pyftpdlib` in a Python vir
 
 Run `bash Scripts/check-sync.sh` on macOS with Swift and .NET 10. The test uses disposable keys and an isolated temporary directory. Swift and .NET exchange records in both directions, including Unicode, UTC dates, binary data and deletions. The test also checks wrong-key rejection. Production sync uses the existing Mac 1.0 format. Each file is an AES-GCM combined box authenticated with its exact filename. Records are binary property lists. The Windows client uses the MIT-licensed [plist-cil](https://github.com/claunia/plist-cil) library to read and write them. Test real providers using a separate folder and synthetic content before connecting an existing history.
 
-## macOS release
+## Publish a GitHub release
+
+From a clean `main` checkout on your Mac, choose a new version and run one command.
+
+```sh
+./release 1.02
+```
+
+This publishes a public release to [gdandersson/impono](https://github.com/gdandersson/impono/releases). It pushes all local commits on `main` along with a release commit and annotated tag. The version is explicit so rerunning the command cannot bump it again. The build number advances automatically on all three platforms.
+
+Before committing your changes, add public release notes as consecutive bullet lines immediately under `Unreleased` in `CHANGELOG.txt`. A blank line ends that section. The command moves those lines into a dated entry and generates `RELEASE-<version>.md` with download and installation details.
+
+Run `./release --dry-run 1.02` to check credentials, run tests, sign and verify builds in temporary storage. It contacts Apple for credential validation and a signing timestamp. It skips notarization submission, Git changes and publication.
+
+### One-time setup
+
+- Use an Apple silicon Mac with Xcode, an iPhone Simulator running iOS 17 or later, Python 3.11+, .NET 10 SDK and the GitHub CLI. The script also recognizes a local SDK at `.build/dotnet/dotnet`. It sets up the loopback test dependencies in `.build/server-test` if needed.
+- Set `DEVELOPMENT_TEAM = YOUR_TEAM_ID` in the ignored `Local.xcconfig`. Install the matching Developer ID Application certificate and private key in Keychain.
+- Store Apple credentials once using `xcrun notarytool store-credentials impono` and follow the prompts. Set `IMPONO_NOTARY_PROFILE` to use another Keychain profile. Keep credentials out of the repository.
+- Authenticate with `gh auth login` and confirm Git can push to `origin` on GitHub. The account needs write permission for the repository, branch, tags and releases.
+
+### Verification and recovery
+
+The command tests a snapshot of the current commit, including Swift Debug and Release, Windows interoperability, local FTP/SFTP and iOS Simulator tests. It packages an unsigned Windows x64 preview, an Apple silicon iOS Simulator preview and a universal Developer ID Mac app. It waits for Apple to accept the Mac app, staples the ticket, repackages it and checks the extracted app with Gatekeeper. The ZIPs and `SHA256SUMS.txt` go into `dist/v<version>/`.
+
+The command pushes the branch and tag atomically, uploads the four files to a GitHub draft, compares their sizes and SHA-256 digests, then publishes and checks the public release. This workflow does not submit to the App Store.
+
+If a network connection fails, rerun the same command from the same checkout. Keep `.build/releases/v<version>/` and `dist/v<version>/` intact. The saved Apple submission ID and GitHub draft let the command resume. It stops on conflicting tags or assets. For a rejected Apple submission, review the saved notarization log before preparing a corrected build with a new version.
+
+## Manual macOS build
 
 **Settings → About** shows the installed version and build number. Release builds use a separate sandbox from local development builds. Quit the development copy before launching the release and grant the release copy Accessibility permission for automatic paste.
 

@@ -1,3 +1,7 @@
+Unreleased
+- Added a single release command that tests and builds all three platforms, signs and notarizes the Mac app, checks the packaged downloads and publishes a verified GitHub release.
+- Added a dry run and recovery for interrupted notarization and GitHub uploads.
+
 2026-12-22
 - Started Impono as a sandboxed macOS menu bar app with a portable Swift history core.
 - Added opt-in clipboard capture, a visible recording indicator, pause/resume, private-marker exclusions, and source app and time metadata.
@@ -38,3 +42,4 @@ v1.01 (build 4) — 2026-12-22
 - Added loopback tests for Swift and .NET server interoperability, large records, rejected keys, duplicate setup, remote deletions and compatibility with saved folder configurations.
 - Added an optional Test connection button for FTP and SFTP on macOS, iOS and Windows in all 19 languages. It verifies login and parent directory listing without saving credentials, writing files or enabling sync.
 - Tested connection checks with empty directories, incorrect passwords, missing paths and mismatched SFTP host keys on temporary local servers.
+- Repackaged the universal macOS v1.01 app with Apple's stapled notarization ticket and regenerated SHA256SUMS.txt. Verified both architectures and Gatekeeper acceptance after extracting the new ZIP. The executable and build number are unchanged.

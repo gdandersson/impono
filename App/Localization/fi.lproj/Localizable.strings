@@ -54,7 +54,7 @@
 "sensitive" = "Arkaluonteinen sisältö";
 "secrets" = "Yksityisiksi merkityt leikkeet ohitetaan. Merkitsemättömät salaisuudet voivat tallentua.";
 "control" = "Sinä päätät";
-"indicator" = "Täytetty leikepöytäkuvake valikkorivillä kertoo tallennuksesta. Voit keskeyttää tallennuksen tai tyhjentää historian milloin vain.";
+"indicator" = "Oranssi taukomerkki valikkorivin kuvakkeessa tarkoittaa, ettei Impono tallenna uusia leikkeitä.";
 "policy" = "Tietosuojakäytäntö";
 "enable" = "Ota historia käyttöön";
 
@@ -141,7 +141,8 @@
 "language" = "Kieli";
 "systemLanguage" = "Järjestelmän kieli";
 "pasteDenied" = "macOS esti automaattisen sijoituksen";
-"replaceApp" = "Jos Impono on jo luettelossa, poista vanha merkintä ja lisää tämä Imponon versio.";
+"relaunch" = "Käynnistä Impono uudelleen";
+"relaunchHint" = "Jos käyttöoikeus on jo myönnetty, käynnistä Impono uudelleen, jotta oikeus tulee voimaan. Valitse sitten leike uudelleen.";
 "showApp" = "Näytä Impono Finderissa";
 
 "about" = "Tietoja";

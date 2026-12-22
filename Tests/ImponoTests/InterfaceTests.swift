@@ -6,6 +6,26 @@ import Carbon.HIToolbox
 @testable import Impono
 
 final class InterfaceTests: XCTestCase {
+    // SwiftPM's test host has its own generic icon. Supply the actual artwork
+    // that Xcode packages as AppIcon.icns in the macOS application.
+    @MainActor private func loadAppArtwork() throws {
+        let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+            .deletingLastPathComponent().deletingLastPathComponent()
+        let image = project.appendingPathComponent("Resources/Assets.xcassets/AppIcon.appiconset/icon-256.png")
+        NSApplication.shared.applicationIconImage = try XCTUnwrap(NSImage(contentsOf: image))
+    }
+
+    @MainActor func testMenuUsesColorArtworkAndMarksPausedCapture() throws {
+        try loadAppArtwork()
+        let active = Brand.menuIcon(recording: true, title: "Active")
+        let paused = Brand.menuIcon(recording: false, title: "Paused")
+        XCTAssertFalse(active.isTemplate)
+        XCTAssertEqual(active.accessibilityDescription, "Active")
+        XCTAssertEqual(paused.accessibilityDescription, "Paused")
+        XCTAssertEqual(active.size, paused.size)
+        XCTAssertNotEqual(try XCTUnwrap(active.tiffRepresentation), try XCTUnwrap(paused.tiffRepresentation))
+    }
+
     @MainActor func testKeyboardFocusAndLock() throws {
         _ = NSApplication.shared
         let app = Application()
@@ -42,7 +62,7 @@ final class InterfaceTests: XCTestCase {
     }
 
     @MainActor func testLayout() throws {
-        _ = NSApplication.shared
+        try loadAppArtwork()
         let model = Model()
         let examples: [(String, String, String)] = [
             ("Notes", "com.apple.Notes", "Send the revised layout to Maya before Thursday’s design review."),

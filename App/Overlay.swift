@@ -36,17 +36,35 @@ extension Kind {
 }
 
 struct Brand: View {
-    let recording: Bool
-    var size: CGFloat = 22
+    var size: CGFloat = 32
 
-    static func symbol(recording: Bool) -> String {
-        recording ? "clipboard.fill" : "clipboard"
+    // Use the same multi-resolution artwork as Finder and System Settings.
+    static var icon: NSImage { NSApp.applicationIconImage }
+
+    static func menuIcon(recording: Bool, title: String) -> NSImage {
+        let artwork = icon
+        let image = NSImage(size: NSSize(width: 22, height: 22), flipped: false) { rect in
+            artwork.draw(in: rect)
+            if !recording {
+                NSColor.systemOrange.setFill()
+                NSBezierPath(ovalIn: NSRect(x: 11, y: 0, width: 11, height: 11)).fill()
+                NSColor.black.setFill()
+                for x: CGFloat in [14, 17] {
+                    NSBezierPath(roundedRect: NSRect(x: x, y: 3, width: 2, height: 5),
+                                 xRadius: 0.5, yRadius: 0.5).fill()
+                }
+            }
+            return true
+        }
+        image.isTemplate = false
+        image.accessibilityDescription = title
+        return image
     }
 
     var body: some View {
-        Image(systemName: Self.symbol(recording: recording))
-            .font(.system(size: size, weight: .medium))
-            .foregroundStyle(Color.mintInk)
+        Image(nsImage: Self.icon)
+            .resizable().interpolation(.high).scaledToFit()
+            .frame(width: size, height: size)
             .accessibilityHidden(true)
     }
 }
@@ -57,7 +75,7 @@ struct Overlay: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 14) {
-                Brand(recording: model.recording).frame(width: 24, height: 26)
+                Brand()
                 ViewThatFits {
                     HStack(spacing: 9) {
                         Text(tr(.history)).font(.system(size: 17, weight: .semibold))

@@ -54,7 +54,7 @@
 "sensitive" = "Sensitivt innhold";
 "secrets" = "Impono hopper over private utklipp. Hemmeligheter uten merking kan bli lagret.";
 "control" = "Du bestemmer";
-"indicator" = "Et fylt utklippstavleikon i menylinjen viser at lagring er på. Ta pause eller tøm historikken når som helst.";
+"indicator" = "Et oransje pausesymbol på menylinjeikonet betyr at Impono ikke lagrer nye utklipp.";
 "policy" = "Personvernerklæring";
 "enable" = "Aktiver historikk";
 
@@ -141,7 +141,8 @@
 "language" = "Språk";
 "systemLanguage" = "Systemspråk";
 "pasteDenied" = "macOS blokkerte automatisk innliming";
-"replaceApp" = "Hvis Impono allerede står på listen, fjerner du den gamle oppføringen og legger til denne kopien av Impono.";
+"relaunch" = "Start Impono på nytt";
+"relaunchHint" = "Hvis tilgang allerede er tillatt, starter du Impono på nytt for å oppdatere tillatelsen. Velg deretter utklippet igjen.";
 "showApp" = "Vis Impono i Finder";
 
 "about" = "Om";

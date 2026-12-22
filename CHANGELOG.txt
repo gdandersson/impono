@@ -1,4 +1,6 @@
 Unreleased
+- Added Relaunch Impono to the automatic paste alert and General settings so macOS can refresh a cached denial after Accessibility is enabled. The replacement waits for the old process to release its shortcut. No pending paste is replayed.
+- Matched the macOS menu bar, History, Settings, About and welcome screen to the app icon. An orange pause badge indicates inactive capture. Updated guidance in all 19 languages.
 - Added a single release command that tests and builds all three platforms, signs and notarizes the Mac app, checks the packaged downloads and publishes a verified GitHub release.
 - Added a dry run and recovery for interrupted notarization and GitHub uploads.
 

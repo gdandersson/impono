@@ -54,7 +54,7 @@
 "sensitive" = "Sensitive content";
 "secrets" = "Impono skips items marked private. Unmarked secrets may still be saved.";
 "control" = "You control capture";
-"indicator" = "A filled clipboard in the menu bar means capture is on. Pause or clear history anytime.";
+"indicator" = "An orange pause badge on the menu bar icon means Impono isn’t recording.";
 "policy" = "Privacy policy";
 "enable" = "Enable history";
 
@@ -141,7 +141,8 @@
 "language" = "Language";
 "systemLanguage" = "System default";
 "pasteDenied" = "macOS blocked automatic paste";
-"replaceApp" = "If Impono is already listed, remove the old entry and add this copy of Impono.";
+"relaunch" = "Relaunch Impono";
+"relaunchHint" = "If access is already on, relaunch Impono to refresh permission. Then select the clip again.";
 "showApp" = "Show Impono in Finder";
 
 "about" = "About";

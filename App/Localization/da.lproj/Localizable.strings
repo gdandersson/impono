@@ -54,7 +54,7 @@
 "sensitive" = "Følsomt indhold";
 "secrets" = "Private udklip springes over. Hemmeligheder uden mærkning kan blive gemt.";
 "control" = "Du bestemmer";
-"indicator" = "En udfyldt udklipsholder på menulinjen viser, at registrering er aktiv. Hold pause eller ryd historikken når som helst.";
+"indicator" = "Et orange pausesymbol på ikonet i menulinjen betyder, at Impono ikke gemmer nye klip.";
 "policy" = "Anonymitetspolitik";
 "enable" = "Slå historik til";
 
@@ -141,7 +141,8 @@
 "language" = "Sprog";
 "systemLanguage" = "Systemets standard";
 "pasteDenied" = "macOS blokerede automatisk indsættelse";
-"replaceApp" = "Hvis Impono allerede er på listen, skal du fjerne den gamle post og tilføje denne kopi af Impono.";
+"relaunch" = "Genstart Impono";
+"relaunchHint" = "Hvis adgang allerede er tilladt, skal du genstarte Impono for at opdatere tilladelsen. Vælg derefter klippet igen.";
 "showApp" = "Vis Impono i Finder";
 
 "about" = "Om";

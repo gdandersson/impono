@@ -54,7 +54,7 @@
 "sensitive" = "Dane wrażliwe";
 "secrets" = "Elementy oznaczone jako prywatne są pomijane. Nieoznaczone sekrety mogą zostać zapisane.";
 "control" = "Ty decydujesz";
-"indicator" = "Wypełniona ikona schowka na pasku menu oznacza aktywny zapis. Możesz go wstrzymać lub wyczyścić historię w każdej chwili.";
+"indicator" = "Pomarańczowy symbol pauzy na ikonie na pasku menu oznacza, że Impono nie zapisuje nowych elementów.";
 "policy" = "Polityka prywatności";
 "enable" = "Włącz historię";
 
@@ -141,7 +141,8 @@
 "language" = "Język";
 "systemLanguage" = "Język systemu";
 "pasteDenied" = "macOS zablokował automatyczne wklejanie";
-"replaceApp" = "Jeśli Impono jest już na liście, usuń stary wpis i dodaj tę kopię Impono.";
+"relaunch" = "Uruchom Impono ponownie";
+"relaunchHint" = "Jeśli dostęp został już przyznany, uruchom Impono ponownie, aby odświeżyć uprawnienia. Następnie ponownie wybierz element.";
 "showApp" = "Pokaż Impono w Finderze";
 
 "about" = "O aplikacji";

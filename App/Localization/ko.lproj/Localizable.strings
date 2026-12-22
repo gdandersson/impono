@@ -54,7 +54,7 @@
 "sensitive" = "민감한 내용";
 "secrets" = "비공개로 표시된 항목은 건너뜁니다. 표시되지 않은 기밀 정보는 저장될 수 있습니다.";
 "control" = "기록 관리";
-"indicator" = "메뉴 막대의 클립보드 아이콘이 채워져 있으면 기록 중입니다. 언제든지 일시 정지하거나 기록을 지울 수 있습니다.";
+"indicator" = "메뉴 막대 아이콘에 주황색 일시 정지 표시가 있으면 Impono가 새 항목을 저장하지 않습니다.";
 "policy" = "개인정보 처리방침";
 "enable" = "기록 켜기";
 
@@ -141,7 +141,8 @@
 "language" = "언어";
 "systemLanguage" = "시스템 기본값";
 "pasteDenied" = "macOS에서 자동 붙여넣기를 차단했습니다";
-"replaceApp" = "목록에 Impono가 이미 있으면 기존 항목을 제거하고 이 Impono 앱을 추가하세요.";
+"relaunch" = "Impono 재시작";
+"relaunchHint" = "이미 접근을 허용했다면 Impono를 재시작하여 권한을 갱신하세요. 그런 다음 항목을 다시 선택하세요.";
 "showApp" = "Finder에서 Impono 보기";
 
 "about" = "정보";

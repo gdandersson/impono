@@ -54,7 +54,7 @@
 "sensitive" = "Contenuti sensibili";
 "secrets" = "Impono ignora gli elementi contrassegnati come privati. I segreti non contrassegnati possono essere salvati.";
 "control" = "Decidi tu";
-"indicator" = "L’icona piena nella barra dei menu indica che la registrazione è attiva. Puoi sospenderla o cancellare la cronologia in qualsiasi momento.";
+"indicator" = "Un simbolo di pausa arancione sull’icona nella barra dei menu indica che Impono non salva nuovi elementi.";
 "policy" = "Informativa sulla privacy";
 "enable" = "Attiva cronologia";
 
@@ -141,7 +141,8 @@
 "language" = "Lingua";
 "systemLanguage" = "Lingua di sistema";
 "pasteDenied" = "macOS ha bloccato l’incolla automatico";
-"replaceApp" = "Se Impono è già nell’elenco, rimuovi la vecchia voce e aggiungi questa copia di Impono.";
+"relaunch" = "Riavvia Impono";
+"relaunchHint" = "Se l’accesso è già consentito, riavvia Impono per aggiornare l’autorizzazione. Poi seleziona di nuovo l’elemento.";
 "showApp" = "Mostra Impono nel Finder";
 
 "about" = "Informazioni";

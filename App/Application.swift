@@ -47,6 +47,24 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
     private var monitor: Any?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
+        // A sandboxed relaunch briefly has two processes. Let the previous
+        // one release its global hotkey and vault before starting capture.
+        if let identifier = Bundle.main.bundleIdentifier,
+           let previous = NSRunningApplication.runningApplications(withBundleIdentifier: identifier)
+            .first(where: { $0 != .current && $0.isFinishedLaunching && $0.bundleURL == Bundle.main.bundleURL }) {
+            Task {
+                for _ in 0..<100 where !previous.isTerminated {
+                    try? await Task.sleep(for: .milliseconds(50))
+                }
+                guard previous.isTerminated else { NSApp.terminate(nil); return }
+                start()
+            }
+        } else {
+            start()
+        }
+    }
+
+    private func start() {
         installEditMenu()
         status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         status.button?.target = self
@@ -110,8 +128,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
 
     func updateIcon() {
         let title = "Impono · " + tr(model.recording ? .recording : .inactive)
-        status.button?.image = NSImage(systemSymbolName: Brand.symbol(recording: model.recording),
-                                       accessibilityDescription: title)
+        status.button?.image = Brand.menuIcon(recording: model.recording, title: title)
         let action: Message = !model.consent ? .setupApp : (model.locked ? .unlock : .show)
         let hint = model.issue == nil ? title : tr(.issue)
         status.button?.toolTip = tr(action) + "  " + model.shortcut(.history).label + "\n" + hint
@@ -294,23 +311,38 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
     }
 
     private func explainPasteAccess() {
-        // A previous ad hoc build may still be listed in Accessibility even
-        // though macOS denies this executable permission to send keystrokes.
         let alert = NSAlert()
         alert.messageText = tr(.pasteDenied)
-        alert.informativeText = tr(.pasteInfo) + "\n\n" + tr(.replaceApp)
+        alert.informativeText = tr(.pasteInfo) + "\n\n" + tr(.relaunchHint)
         alert.addButton(withTitle: tr(.request))
-        alert.addButton(withTitle: tr(.showApp))
+        alert.addButton(withTitle: tr(.relaunch))
         alert.addButton(withTitle: tr(.dismiss)).keyEquivalent = "\u{1b}"
         NSApp.activate()
         switch alert.runModal() {
         case .alertFirstButtonReturn:
             CGRequestPostEventAccess()
         case .alertSecondButtonReturn:
-            NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+            Self.relaunch()
         default: break
         }
         // Never replay a pending paste after the user leaves to grant permission.
+    }
+
+    // macOS may cache a denied PostEvent check for the lifetime of the process.
+    static func relaunch() {
+        let configuration = NSWorkspace.OpenConfiguration()
+        configuration.createsNewApplicationInstance = true
+        configuration.activates = false
+        Task {
+            do {
+                let replacement = try await NSWorkspace.shared.openApplication(
+                    at: Bundle.main.bundleURL, configuration: configuration)
+                guard replacement != .current, !replacement.isTerminated else { NSSound.beep(); return }
+                NSApp.terminate(nil)
+            } catch {
+                NSApp.presentError(error)
+            }
+        }
     }
 
     private func notify(_ message: String) {

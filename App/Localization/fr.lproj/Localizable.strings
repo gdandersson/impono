@@ -54,7 +54,7 @@
 "sensitive" = "Contenu sensible";
 "secrets" = "Les éléments marqués comme privés sont ignorés. Les secrets non signalés peuvent être enregistrés.";
 "control" = "Vous gardez le contrôle";
-"indicator" = "L’icône pleine dans la barre des menus indique que l’enregistrement est actif. Suspendez-le ou effacez l’historique à tout moment.";
+"indicator" = "Un symbole de pause orange sur l’icône de la barre des menus indique qu’Impono n’enregistre aucun nouvel élément.";
 "policy" = "Confidentialité";
 "enable" = "Activer l’historique";
 
@@ -141,7 +141,8 @@
 "language" = "Langue";
 "systemLanguage" = "Langue du système";
 "pasteDenied" = "macOS a bloqué le collage automatique";
-"replaceApp" = "Si Impono figure déjà dans la liste, supprimez l’ancienne entrée et ajoutez cette copie d’Impono.";
+"relaunch" = "Relancer Impono";
+"relaunchHint" = "Si l’accès est déjà autorisé, relancez Impono pour actualiser l’autorisation. Sélectionnez ensuite à nouveau l’élément.";
 "showApp" = "Afficher Impono dans le Finder";
 
 "about" = "À propos";

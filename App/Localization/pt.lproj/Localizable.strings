@@ -54,7 +54,7 @@
 "sensitive" = "Conteúdo sensível";
 "secrets" = "Os elementos marcados como privados são ignorados. Segredos sem marcação podem ser guardados.";
 "control" = "O controlo é seu";
-"indicator" = "O ícone preenchido na barra de menus indica que a captura está ativa. Pode pausá-la ou limpar o histórico a qualquer momento.";
+"indicator" = "Um símbolo de pausa laranja no ícone da barra de menus indica que o Impono não está salvando novos itens.";
 "policy" = "Política de privacidade";
 "enable" = "Ativar histórico";
 
@@ -141,7 +141,8 @@
 "language" = "Idioma";
 "systemLanguage" = "Idioma do sistema";
 "pasteDenied" = "O macOS bloqueou a colagem automática";
-"replaceApp" = "Se o Impono já estiver na lista, remova a entrada antiga e adicione esta cópia do Impono.";
+"relaunch" = "Reiniciar o Impono";
+"relaunchHint" = "Se o acesso já estiver permitido, reinicie o Impono para atualizar a permissão. Depois, selecione o item novamente.";
 "showApp" = "Mostrar Impono no Finder";
 
 "about" = "Sobre";

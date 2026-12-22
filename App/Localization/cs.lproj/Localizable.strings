@@ -54,7 +54,7 @@
 "sensitive" = "Citlivý obsah";
 "secrets" = "Položky označené jako soukromé se vynechají. Neoznačené citlivé údaje se mohou uložit.";
 "control" = "Rozhodujete vy";
-"indicator" = "Plná ikona schránky v řádku nabídek značí aktivní ukládání. Kdykoli ho můžete pozastavit nebo historii smazat.";
+"indicator" = "Oranžová značka pozastavení na ikoně v řádku nabídek znamená, že Impono neukládá nové položky.";
 "policy" = "Ochrana soukromí";
 "enable" = "Zapnout historii";
 
@@ -141,7 +141,8 @@
 "language" = "Jazyk";
 "systemLanguage" = "Podle systému";
 "pasteDenied" = "macOS zablokoval automatické vkládání";
-"replaceApp" = "Pokud už je Impono v seznamu, odstraňte starou položku a přidejte tuto kopii aplikace.";
+"relaunch" = "Restartovat Impono";
+"relaunchHint" = "Pokud je přístup už povolený, restartujte Impono, aby se oprávnění obnovilo. Potom položku vyberte znovu.";
 "showApp" = "Zobrazit Impono ve Finderu";
 
 "about" = "O aplikaci";

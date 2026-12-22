@@ -54,7 +54,7 @@
 "sensitive" = "Känsligt innehåll";
 "secrets" = "Impono hoppar över privata urklipp. Om märkningen saknas kan känsliga uppgifter sparas.";
 "control" = "Du bestämmer";
-"indicator" = "En fylld urklippssymbol i menyraden visar att registrering pågår. Pausa eller rensa historiken när du vill.";
+"indicator" = "En orange paussymbol på ikonen i menyraden betyder att Impono inte sparar nya urklipp.";
 "policy" = "Integritetspolicy";
 "enable" = "Aktivera historik";
 
@@ -141,7 +141,8 @@
 "language" = "Språk";
 "systemLanguage" = "Systemspråk";
 "pasteDenied" = "macOS blockerade automatisk inklistring";
-"replaceApp" = "Om Impono redan finns i listan tar du bort den gamla posten och lägger till den här kopian av Impono.";
+"relaunch" = "Starta om Impono";
+"relaunchHint" = "Om åtkomst redan är tillåten startar du om Impono för att uppdatera behörigheten. Välj sedan klippet igen.";
 "showApp" = "Visa Impono i Finder";
 
 "about" = "Om";

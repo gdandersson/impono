@@ -9,7 +9,7 @@ struct Welcome: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 19) {
             HStack(spacing: 10) {
-                Brand(recording: model.recording)
+                Brand(size: 36)
                 Text("Impono").font(.system(size: 18, weight: .semibold, design: .rounded))
                 Spacer()
                 Text(model.shortcut(.history).label).font(.system(size: 16, weight: .medium))
@@ -22,7 +22,7 @@ struct Welcome: View {
             VStack(alignment: .leading, spacing: 14) {
                 detail("externaldrive", tr(.local), tr(.storage))
                 detail("eye.slash", tr(.sensitive), tr(.secrets))
-                detail(Brand.symbol(recording: true), tr(.control), tr(.indicator))
+                detail("pause.circle", tr(.control), tr(.indicator))
             }.padding(17).background(Color.primary.opacity(0.055), in: RoundedRectangle(cornerRadius: 15))
             HStack {
                 Button(tr(.policy)) { policy = true }.buttonStyle(.plain).foregroundStyle(Color.mintInk)
@@ -74,7 +74,7 @@ struct Preferences: View {
                 }.padding(.horizontal)
             }
             if tab == .about {
-                About(recording: model.recording)
+                About()
             } else {
                 Form {
                     switch tab {
@@ -88,7 +88,7 @@ struct Preferences: View {
             Divider()
             HStack(spacing: 7) {
                 if tab != .about {
-                    Brand(recording: model.recording, size: 16)
+                    Brand(size: 24)
                     Text("Impono").font(.system(size: 14, weight: .semibold, design: .rounded))
                 }
                 Spacer()
@@ -135,10 +135,13 @@ struct Preferences: View {
                         permission = CGPreflightPostEventAccess()
                     }
                 }
-                Text(tr(.pasteInfo) + " " + tr(.replaceApp))
+                Text(tr(.pasteInfo) + " " + tr(.relaunchHint))
                     .font(.callout).foregroundStyle(.secondary)
-                Button(tr(.showApp)) {
-                    NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                HStack {
+                    Button(tr(.relaunch)) { Application.relaunch() }
+                    Button(tr(.showApp)) {
+                        NSWorkspace.shared.activateFileViewerSelecting([Bundle.main.bundleURL])
+                    }
                 }
             }
         }
@@ -196,7 +199,6 @@ struct Preferences: View {
 }
 
 struct About: View {
-    let recording: Bool
     static let repository = URL(string: "https://github.com/gdandersson/impono")!
 
     static func versionLabel(_ info: [String: Any]?) -> String? {
@@ -216,9 +218,7 @@ struct About: View {
 
     var body: some View {
         VStack(spacing: 16) {
-            Brand(recording: recording, size: 52)
-                .frame(width: 96, height: 96)
-                .background(Color.mintInk.opacity(0.10), in: RoundedRectangle(cornerRadius: 24))
+            Brand(size: 112)
             VStack(spacing: 5) {
                 Text("Impono").font(.system(size: 28, weight: .bold, design: .rounded))
                 if let version = Self.versionLabel(Bundle.main.infoDictionary) {

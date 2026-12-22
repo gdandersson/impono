@@ -6,7 +6,7 @@ For macOS, open `Impono.xcodeproj` in Xcode 16 or newer and run the Impono schem
 
 ## Using Impono
 
-Choose **Enable history** on first launch. The filled clipboard in the menu bar indicates capture. Left-click it to toggle history. Right-click or Control-click for the menu. Use the pause button beside Settings in history to stop recording new copies. It changes to a play button to resume. If macOS prompts for clipboard access, background capture needs permission to read changes from other apps. [Apple describes the pasteboard access controls here](https://developer.apple.com/documentation/appkit/nspasteboard/accessbehavior-86972).
+Choose **Enable history** on first launch. Left-click the Impono app icon in the menu bar to toggle history. Right-click or Control-click for the menu. Use the pause button beside Settings in history to stop recording new copies. An orange pause badge appears on the menu bar icon while capture is off. Press the play button to resume. If macOS prompts for clipboard access, background capture needs permission to read changes from other apps. [Apple describes the pasteboard access controls here](https://developer.apple.com/documentation/appkit/nspasteboard/accessbehavior-86972).
 
 | Action | Default shortcut |
 | --- | --- |
@@ -24,7 +24,9 @@ History spans the width of the display containing the pointer. The time on each 
 
 Type a filter name to select that category. For example, `images` shows images, and `links Safari` searches for Safari within links. The first word must match a category exactly, ignoring case. Localized labels and English names both work. Press Esc to move from typing to browsing the results.
 
-Return restores the selected clip to the clipboard and sends ⌘V to the original app when it has focus. If macOS blocks automatic paste, click **Request access** in the alert or under **Settings → General**. Allow Impono in **System Settings → Privacy & Security → Accessibility**. If the app is already listed but paste is blocked, remove the old entry, click **Show Impono in Finder**, drag that app into Accessibility, and enable it. Return to the destination app and select the clip again. Impono never replays a paste automatically after a permission change. If access is unavailable, paste manually with ⌘V. Impono cancels automatic paste if you switch to another app or replace the clipboard. The destination app determines whether it accepts a paste. [Apple Developer Technical Support discusses these limits](https://developer.apple.com/forums/thread/848711).
+Return restores the selected clip to the clipboard and sends ⌘V to the original app when it has focus. If macOS blocks automatic paste, click **Request access** in the alert or under **Settings → General**. Allow Impono in **System Settings → Privacy & Security → Accessibility**. If access is on but paste is still blocked, choose **Relaunch Impono** in the alert or Settings. macOS can keep the earlier denial until the app restarts. Return to the destination app and select the clip again. Impono never replays a paste automatically after a permission change.
+
+If that fails, use **Settings → General → Show Impono in Finder** to check which copy is running. Make sure Accessibility lists that copy, especially if you also use a development build. If access is unavailable, paste manually with ⌘V. Impono cancels automatic paste if you switch to another app or replace the clipboard. The destination app determines whether it accepts a paste. [Apple Developer Technical Support discusses these limits](https://developer.apple.com/forums/thread/848711).
 
 **Settings → Shortcuts** accepts letters, numbers and Space with Command, Option or Control, plus optional Shift. Paste actions can also use Return or Tab. Shortcuts use physical US key positions. Normal copy and paste shortcuts are reserved.
 

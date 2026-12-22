@@ -54,7 +54,7 @@
 "sensitive" = "Gevoelige inhoud";
 "secrets" = "Privé gemarkeerde onderdelen worden overgeslagen. Ongemarkeerde geheimen kunnen worden bewaard.";
 "control" = "Jij bepaalt";
-"indicator" = "Een gevuld klembord in de menubalk betekent dat vastleggen aanstaat. Pauzeer of wis de geschiedenis wanneer je wilt.";
+"indicator" = "Een oranje pauzeteken op het menubalksymbool betekent dat Impono geen nieuwe fragmenten bewaart.";
 "policy" = "Privacybeleid";
 "enable" = "Schakel geschiedenis in";
 
@@ -141,7 +141,8 @@
 "language" = "Taal";
 "systemLanguage" = "Systeemtaal";
 "pasteDenied" = "macOS heeft automatisch plakken geblokkeerd";
-"replaceApp" = "Staat Impono al in de lijst? Verwijder dan de oude vermelding en voeg deze versie van Impono toe.";
+"relaunch" = "Impono herstarten";
+"relaunchHint" = "Als toegang al is toegestaan, herstart je Impono om de toestemming te vernieuwen. Selecteer daarna het fragment opnieuw.";
 "showApp" = "Toon Impono in Finder";
 
 "about" = "Info";

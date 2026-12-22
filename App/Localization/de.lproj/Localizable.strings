@@ -54,7 +54,7 @@
 "sensitive" = "Vertrauliche Inhalte";
 "secrets" = "Als privat markierte Einträge werden übersprungen. Nicht markierte Geheimnisse können gespeichert werden.";
 "control" = "Du entscheidest";
-"indicator" = "Ein ausgefülltes Symbol in der Menüleiste zeigt die Aufzeichnung an. Du kannst jederzeit pausieren oder den Verlauf löschen.";
+"indicator" = "Ein orangefarbenes Pausenzeichen auf dem Symbol in der Menüleiste bedeutet, dass Impono keine neuen Einträge speichert.";
 "policy" = "Datenschutzrichtlinie";
 "enable" = "Verlauf aktivieren";
 
@@ -141,7 +141,8 @@
 "language" = "Sprache";
 "systemLanguage" = "Systemsprache";
 "pasteDenied" = "macOS hat das automatische Einsetzen blockiert";
-"replaceApp" = "Wenn Impono bereits aufgeführt ist, entferne den alten Eintrag und füge diese Kopie von Impono hinzu.";
+"relaunch" = "Impono neu starten";
+"relaunchHint" = "Wenn der Zugriff bereits erlaubt ist, starte Impono neu, damit die Berechtigung wirksam wird. Wähle dann den Eintrag erneut aus.";
 "showApp" = "Impono im Finder anzeigen";
 
 "about" = "Info";

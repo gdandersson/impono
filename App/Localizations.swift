@@ -30,7 +30,7 @@ enum Message: String, CaseIterable {
     case hostChanged, invalidServer, serverError, serverInfo
     case testConnection, testingConnection, connectionOK, connectionFailed
     case saveClipboard, mobileTip
-    case about, aboutCredit, versionBuild, language, systemLanguage, pasteDenied, replaceApp, showApp
+    case about, aboutCredit, versionBuild, language, systemLanguage, pasteDenied, relaunchHint, relaunch, showApp
     case edit, cut, copy, paste, selectAll, quit, recording, inactive, unlock, show, lock, resume, pause, issue, settings, setupApp, copied
     case history, all, text, images, code, links, colors, files, image, link, color, file, unknown, document, searchField, empty, noResults, emptyTip, retry
     case move, navigate, results, close, autoPaste, plain, remove, unavailable, preview, contact

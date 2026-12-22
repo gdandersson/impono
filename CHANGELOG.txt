@@ -1,4 +1,6 @@
 Unreleased
+
+v1.03 (build 6) — 2026-12-22
 - Restored the clipboard symbol in macOS History, Settings, About and onboarding. The menu bar uses one system color, with a filled clipboard when recording and an outline when paused. Updated the indicator description in all 19 languages.
 - Replaced the overlapping cards and checkmark in the Mac app icon with a solid clipboard using the original dark-mode History colors (#69EDC7 on #13161D). History and Settings keep #006953 in light mode. Added a Swift script to render the Finder icon at every required size.
 

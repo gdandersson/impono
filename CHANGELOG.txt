@@ -1,4 +1,6 @@
 Unreleased
+
+v1.05 (build 8) — 2026-12-22
 - Preserve SFTP status codes when a directory listing fails after opening. Added a NAS test covering a missing history, a read-only root and recovery in a writable home share with the original key.
 - Added a read-only SFTP parent folder picker on macOS and iOS. Try a direct child for the login directory before its absolute spelling, and suggest choosing a writable share when the server denies creation.
 - Moved the history choice next to Test connection on macOS and iOS. When SFTP reports a missing history during a join, explain how to choose a different parent or start a new history without changing the saved key automatically.

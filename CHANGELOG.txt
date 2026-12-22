@@ -1,4 +1,6 @@
 Unreleased
+
+v1.04 (build 7) — 2026-12-22
 - macOS and iOS now migrate saved sync destinations from preferences to an atomic settings file in Application Support. Server logins and encryption keys stay in Keychain.
 - Added “Use saved sync key from Keychain” in all 19 languages. When a key remains without a connection, setup defaults to joining an existing history. On Mac, launching with `--recover-sftp` opens SFTP setup through the normal unlock screen.
 - Joining authenticates the existing history before saving new credentials. Failed attempts and connecting a different history preserve the previous key. Added migration, disconnect, key preservation and FTP/SFTP recovery tests.

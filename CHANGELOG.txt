@@ -1,4 +1,7 @@
 Unreleased
+- Preserve SFTP status codes when a directory listing fails after opening. Added a NAS test covering a missing history, a read-only root and recovery in a writable home share with the original key.
+- Added a read-only SFTP parent folder picker on macOS and iOS. Try a direct child for the login directory before its absolute spelling, and suggest choosing a writable share when the server denies creation.
+- Moved the history choice next to Test connection on macOS and iOS. When SFTP reports a missing history during a join, explain how to choose a different parent or start a new history without changing the saved key automatically.
 - On Mac and iOS, resolve relative SFTP paths on the server and show the parent path when testing. Report folder creation, upload and rename errors separately. Joining now tests the history and its key before enabling sync.
 - Added an explicit option to reuse a saved Keychain sync key for a new history. Updated setup guidance and translations in all 19 languages.
 

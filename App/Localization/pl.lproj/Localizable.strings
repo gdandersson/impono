@@ -167,6 +167,11 @@
 "testConnection" = "Sprawdź połączenie";
 "testingConnection" = "Sprawdzanie połączenia…";
 "historyDirectory" = "Nie można otworzyć katalogu. Sprawdź ścieżkę i prawo odczytu.";
+"browseServer" = "Przeglądaj katalogi serwera…";
+"useFolder" = "Użyj tego katalogu";
+"createDenied" = "Serwer odmówił utworzenia katalogu w tym miejscu. Wybierz katalog lub udział z prawem zapisu.";
+"noSubfolders" = "Brak podkatalogów na liście.";
+"missingServerHistory" = "Nie znaleziono tutaj historii. Sprawdź ścieżkę katalogu nadrzędnego lub wybierz „Nowa historia”.";
 "historyMarker" = "Brak pliku Impono History/key.impono, jest on nieprawidłowy lub nie można go odczytać.";
 "createHistoryError" = "Nie można utworzyć Impono History. Sprawdź, czy katalog już istnieje i czy masz prawo zapisu.";
 "writeHistoryError" = "Nie można zapisać plików w Impono History.";

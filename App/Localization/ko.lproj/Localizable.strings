@@ -167,6 +167,11 @@
 "testConnection" = "연결 테스트";
 "testingConnection" = "연결 테스트 중…";
 "historyDirectory" = "폴더를 열 수 없습니다. 경로와 읽기 권한을 확인하세요.";
+"browseServer" = "서버 폴더 탐색…";
+"useFolder" = "이 폴더 사용";
+"createDenied" = "서버가 이 위치에서 폴더 생성을 거부했습니다. 쓰기 가능한 폴더나 공유 위치를 선택하세요.";
+"noSubfolders" = "표시할 하위 폴더가 없습니다.";
+"missingServerHistory" = "여기에 기록이 없습니다. 상위 폴더 경로를 확인하거나 ‘새 기록’을 선택하세요.";
 "historyMarker" = "Impono History/key.impono 파일이 없거나 유효하지 않거나 읽을 수 없습니다.";
 "createHistoryError" = "Impono History를 만들 수 없습니다. 기존 폴더와 쓰기 권한을 확인하세요.";
 "writeHistoryError" = "Impono History에 파일을 쓸 수 없습니다.";

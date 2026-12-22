@@ -68,18 +68,19 @@ struct ServerForm: View {
     @State private var confirmed = false
     @State private var reading = false
     @State private var testing = false
+    @State private var browsing = false
     @State private var success: Message?
     @State private var resolvedParent: String?
     @State private var revision = UUID()
     @State private var error = ""
-    let setup: SyncSetup
+    @Binding var setup: SyncSetup
     let connect: (ServerProfile, Data, Bool) async throws -> Void
 
     private var canConnect: Bool { server.valid && confirmed && !reading && !testing }
 
-    init(service: String, setup: SyncSetup, connect: @escaping (ServerProfile, Data, Bool) async throws -> Void) {
+    init(service: String, setup: Binding<SyncSetup>, connect: @escaping (ServerProfile, Data, Bool) async throws -> Void) {
         _server = State(initialValue: ServerProfile(service: service, port: service == "FTP" ? "21" : "22"))
-        self.setup = setup
+        _setup = setup
         self.connect = connect
     }
 
@@ -134,8 +135,21 @@ struct ServerForm: View {
                 Text(server.fingerprint).font(.system(.caption, design: .monospaced))
                     .textSelection(.enabled).environment(\.layoutDirection, .leftToRight)
                 Toggle(tr(.verifyHostKey), isOn: $confirmed).disabled(testing)
+                Button {
+                    browsing = true
+                } label: {
+                    Label(tr(.browseServer), systemImage: "folder")
+                }
+                .disabled(!canConnect)
+                .sheet(isPresented: $browsing) {
+                    SFTPFolderPicker(profile: server) { path in
+                        clearResult()
+                        server.path = path
+                    }
+                }
             }
         }
+        SyncSetupFields(setup: $setup).disabled(reading || testing)
         Button(tr(testing ? .testingConnection : .testConnection)) {
             clearResult()
             let request = revision
@@ -191,6 +205,91 @@ struct ServerForm: View {
         case ServerError.changed: reset(); error = tr(.hostChanged)
         case ServerError.connection: error = tr(.connectionFailed)
         default: error = failure.localizedDescription
+        }
+    }
+}
+
+private struct SFTPFolderPicker: View {
+    let profile: ServerProfile
+    let select: (String) -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var trail: [String]
+    @State private var listing: (parent: String, folders: [String])?
+    @State private var problem: String?
+
+    init(profile: ServerProfile, select: @escaping (String) -> Void) {
+        self.profile = profile
+        self.select = select
+        _trail = State(initialValue: profile.path == "." ? [] : [profile.path])
+    }
+
+    private var path: String { trail.last ?? "." }
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text(tr(.parent)).font(.headline)
+            HStack {
+                Button {
+                    listing = nil
+                    problem = nil
+                    trail.removeLast()
+                } label: {
+                    Image(systemName: "arrow.backward")
+                }
+                .accessibilityLabel(tr(.navigate))
+                .disabled(trail.isEmpty)
+                Text(verbatim: listing?.parent ?? path).font(.body.monospaced())
+                    .environment(\.layoutDirection, .leftToRight).textSelection(.enabled)
+            }
+            List {
+                if let listing {
+                    if listing.folders.isEmpty { Text(tr(.noSubfolders)).foregroundStyle(.secondary) }
+                    ForEach(listing.folders, id: \.self) { name in
+                        Button {
+                            let prefix = listing.parent.hasSuffix("/") ? listing.parent : listing.parent + "/"
+                            self.listing = nil
+                            trail.append(prefix + name)
+                        } label: {
+                            HStack {
+                                Image(systemName: "folder").foregroundStyle(Color.accentColor)
+                                Text(verbatim: name)
+                                Spacer()
+                                Image(systemName: "chevron.forward").foregroundStyle(.secondary)
+                            }.contentShape(Rectangle())
+                        }.buttonStyle(.plain)
+                            .disabled(name == "Impono History")
+                    }
+                } else if let problem {
+                    Text(problem).foregroundStyle(.orange)
+                } else {
+                    ProgressView()
+                }
+            }.listStyle(.plain)
+            HStack {
+                Button(tr(.cancel)) { dismiss() }.keyboardShortcut(.cancelAction)
+                Spacer()
+                Button(tr(.useFolder)) {
+                    guard let listing else { return }
+                    select(listing.parent)
+                    dismiss()
+                }.disabled(listing == nil).keyboardShortcut(.defaultAction)
+            }
+        }
+        .padding()
+        #if os(macOS)
+        .frame(width: 460, height: 360)
+        #endif
+        .task(id: path) {
+            var request = profile
+            request.path = path
+            do {
+                let result = try await SFTPFiles.browse(request)
+                guard !Task.isCancelled else { return }
+                listing = result
+            } catch {
+                guard !Task.isCancelled else { return }
+                problem = error.localizedDescription
+            }
         }
     }
 }

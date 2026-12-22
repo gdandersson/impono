@@ -167,6 +167,11 @@
 "testConnection" = "Verbindung testen";
 "testingConnection" = "Verbindung wird getestet…";
 "historyDirectory" = "Ordner lässt sich nicht öffnen. Prüfe Pfad und Lesezugriff.";
+"browseServer" = "Serverordner durchsuchen…";
+"useFolder" = "Diesen Ordner verwenden";
+"createDenied" = "Der Server hat das Erstellen eines Ordners hier verweigert. Wähle einen Ordner oder eine Freigabe mit Schreibzugriff.";
+"noSubfolders" = "Keine Unterordner aufgeführt.";
+"missingServerHistory" = "Hier wurde kein Verlauf gefunden. Prüfe den Pfad zum übergeordneten Ordner oder wähle „Neuer Verlauf“.";
 "historyMarker" = "Impono History/key.impono fehlt, ist ungültig oder nicht lesbar.";
 "createHistoryError" = "Impono History lässt sich nicht erstellen. Prüfe, ob der Ordner schon existiert und du Schreibzugriff hast.";
 "writeHistoryError" = "Dateien lassen sich nicht in Impono History schreiben.";

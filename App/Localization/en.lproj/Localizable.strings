@@ -167,6 +167,11 @@
 "testConnection" = "Test connection";
 "testingConnection" = "Testing connection…";
 "historyDirectory" = "Cannot open the folder. Check the path and read access.";
+"browseServer" = "Browse server folders…";
+"useFolder" = "Use this folder";
+"createDenied" = "The server denied folder creation here. Browse for a writable folder or share.";
+"noSubfolders" = "No subfolders listed.";
+"missingServerHistory" = "No history found here. Check the parent path or select “New history” to start one.";
 "historyMarker" = "Impono History/key.impono is missing, invalid or unreadable.";
 "createHistoryError" = "Cannot create Impono History. Check for an existing folder and write access.";
 "writeHistoryError" = "Cannot write files in Impono History.";

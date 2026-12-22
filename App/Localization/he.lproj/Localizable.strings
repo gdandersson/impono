@@ -167,6 +167,11 @@
 "testConnection" = "בדיקת חיבור";
 "testingConnection" = "החיבור נבדק…";
 "historyDirectory" = "לא ניתן לפתוח את התיקייה. יש לבדוק את הנתיב ואת הרשאות הקריאה.";
+"browseServer" = "עיון בתיקיות השרת…";
+"useFolder" = "שימוש בתיקייה זו";
+"createDenied" = "השרת סירב ליצור כאן תיקייה. יש לבחור תיקייה או שיתוף עם הרשאת כתיבה.";
+"noSubfolders" = "לא מוצגות תיקיות משנה.";
+"missingServerHistory" = "לא נמצאה כאן היסטוריה. יש לבדוק את הנתיב של תיקיית האב או לבחור ״היסטוריה חדשה״.";
 "historyMarker" = "הקובץ Impono History/key.impono חסר, לא תקין או לא ניתן לקריאה.";
 "createHistoryError" = "לא ניתן ליצור את Impono History. יש לבדוק אם התיקייה כבר קיימת ואם יש הרשאת כתיבה.";
 "writeHistoryError" = "לא ניתן לכתוב קבצים בתיקייה Impono History.";

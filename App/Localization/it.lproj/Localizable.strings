@@ -167,6 +167,11 @@
 "testConnection" = "Verifica connessione";
 "testingConnection" = "Verifica della connessione…";
 "historyDirectory" = "Impossibile aprire la cartella. Verifica il percorso e i permessi di lettura.";
+"browseServer" = "Sfoglia le cartelle del server…";
+"useFolder" = "Usa questa cartella";
+"createDenied" = "Il server ha negato la creazione della cartella qui. Scegli una cartella o una condivisione con permessi di scrittura.";
+"noSubfolders" = "Nessuna sottocartella elencata.";
+"missingServerHistory" = "Nessuna cronologia trovata qui. Verifica il percorso della cartella superiore o scegli “Nuova cronologia”.";
 "historyMarker" = "Impono History/key.impono è assente, non valido o illeggibile.";
 "createHistoryError" = "Impossibile creare Impono History. Verifica se la cartella esiste già e se hai i permessi di scrittura.";
 "writeHistoryError" = "Impossibile scrivere file in Impono History.";

@@ -167,6 +167,11 @@
 "testConnection" = "Probar conexión";
 "testingConnection" = "Probando la conexión…";
 "historyDirectory" = "No se puede abrir la carpeta. Comprueba la ruta y los permisos de lectura.";
+"browseServer" = "Explorar carpetas del servidor…";
+"useFolder" = "Usar esta carpeta";
+"createDenied" = "El servidor ha denegado la creación de carpetas aquí. Busca una carpeta o un recurso compartido con permiso de escritura.";
+"noSubfolders" = "No se muestran subcarpetas.";
+"missingServerHistory" = "No se encontró ningún historial aquí. Comprueba la ruta de la carpeta superior o selecciona «Nuevo historial».";
 "historyMarker" = "Impono History/key.impono no existe, no es válido o no se puede leer.";
 "createHistoryError" = "No se puede crear Impono History. Comprueba si la carpeta ya existe y si tienes permiso de escritura.";
 "writeHistoryError" = "No se pueden escribir archivos en Impono History.";

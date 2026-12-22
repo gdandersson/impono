@@ -89,18 +89,18 @@ struct MobilePreferences: View {
             } else {
                 Picker(tr(.service), selection: $service) {
                     ForEach(["iCloud Drive", "Google Drive", "OneDrive", tr(.other), "SFTP", "FTP"], id: \.self) { Text($0) }
-                }
-                SyncSetupFields(setup: $setup).onAppear {
+                }.onAppear {
                     guard !setup.loaded else { return }
                     do { setup.offer(try model.syncStore.savedKey()) }
                     catch { model.issue = error.localizedDescription }
                 }
                 if service == "FTP" || service == "SFTP" {
-                    ServerForm(service: service, setup: setup) { server, secret, joining in
+                    ServerForm(service: service, setup: $setup) { server, secret, joining in
                         try await model.connect(server, key: secret, joining: joining)
                         setup = SyncSetup()
                     }.id(service)
                 } else {
+                    SyncSetupFields(setup: $setup)
                     Text(tr(.folderInfo)).font(.footnote)
                     Button(tr(.choose)) { choosing = true }.disabled(!setup.valid)
                         .fileImporter(isPresented: $choosing, allowedContentTypes: [.folder]) { result in

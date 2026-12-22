@@ -167,6 +167,11 @@
 "testConnection" = "Test tilkoblingen";
 "testingConnection" = "Tester tilkoblingen…";
 "historyDirectory" = "Kan ikke åpne mappen. Kontroller banen og lesetilgangen.";
+"browseServer" = "Bla gjennom mapper på serveren…";
+"useFolder" = "Bruk denne mappen";
+"createDenied" = "Serveren nektet å opprette en mappe her. Velg en mappe eller delt ressurs med skrivetilgang.";
+"noSubfolders" = "Ingen undermapper vises.";
+"missingServerHistory" = "Fant ingen historikk her. Kontroller banen til den overordnede mappen eller velg «Ny historikk».";
 "historyMarker" = "Impono History/key.impono mangler, er ugyldig eller kan ikke leses.";
 "createHistoryError" = "Kan ikke opprette Impono History. Sjekk om mappen finnes fra før, og om du har skrivetilgang.";
 "writeHistoryError" = "Kan ikke skrive filer i Impono History.";

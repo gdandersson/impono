@@ -167,6 +167,11 @@
 "testConnection" = "Testa anslutningen";
 "testingConnection" = "Testar anslutningen…";
 "historyDirectory" = "Kan inte öppna mappen. Kontrollera sökvägen och läsbehörigheten.";
+"browseServer" = "Bläddra bland servermappar…";
+"useFolder" = "Använd den här mappen";
+"createDenied" = "Servern nekade tillstånd att skapa en mapp här. Välj en mapp eller delad resurs med skrivbehörighet.";
+"noSubfolders" = "Inga undermappar visas.";
+"missingServerHistory" = "Ingen historik hittades här. Kontrollera sökvägen till den överordnade mappen eller välj ”Ny historik”.";
 "historyMarker" = "Impono History/key.impono saknas, är ogiltig eller kan inte läsas.";
 "createHistoryError" = "Kan inte skapa Impono History. Kontrollera om mappen redan finns och om du har skrivbehörighet.";
 "writeHistoryError" = "Kan inte skriva filer i Impono History.";

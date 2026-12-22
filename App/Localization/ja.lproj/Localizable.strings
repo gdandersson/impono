@@ -167,6 +167,11 @@
 "testConnection" = "接続をテスト";
 "testingConnection" = "接続をテスト中…";
 "historyDirectory" = "フォルダを開けません。パスと読み取り権限を確認してください。";
+"browseServer" = "サーバーのフォルダを参照…";
+"useFolder" = "このフォルダを使用";
+"createDenied" = "サーバーがこの場所でのフォルダ作成を拒否しました。書き込み可能なフォルダまたは共有先を選択してください。";
+"noSubfolders" = "サブフォルダは表示されていません。";
+"missingServerHistory" = "ここに履歴が見つかりません。親フォルダのパスを確認するか、「新しい履歴」を選択してください。";
 "historyMarker" = "Impono History/key.impono が存在しないか、無効または読み取り不可です。";
 "createHistoryError" = "Impono History を作成できません。既存のフォルダと書き込み権限を確認してください。";
 "writeHistoryError" = "Impono History にファイルを書き込めません。";

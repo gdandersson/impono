@@ -56,12 +56,20 @@ final class SFTPFiles: ServerFiles {
         parent = Self.resolve(profile.path, channel: channel)
         let prefix = parent.hasSuffix("/") ? parent : parent + "/"
         directory = target == .parent ? parent : prefix + "Impono History"
-        if target == .createHistory && libssh2_sftp_mkdir_ex(channel, directory, UInt32(directory.utf8.count), 0o700) != 0 {
+        if target == .createHistory {
+            // Ask for a direct child of the login directory first. Some servers
+            // require the absolute spelling returned by REALPATH instead.
+            if profile.path == ".", parent.hasPrefix("/"), mkdir("Impono History") { return }
+            if mkdir(directory) { return }
             let failure = failure(.createHistoryError)
             // A previous attempt can leave an empty directory if the first
             // upload failed. Never replace a marker or any existing content.
             guard let entries = try? list(), entries.subtracting([".", ".."]).isEmpty else { throw failure }
         }
+    }
+
+    private func mkdir(_ path: String) -> Bool {
+        libssh2_sftp_mkdir_ex(channel, path, UInt32(path.utf8.count), 0o700) == 0
     }
 
     // SFTP REALPATH uses the server's view of the login directory, including
@@ -79,12 +87,32 @@ final class SFTPFiles: ServerFiles {
     }
 
     private func failure(_ step: Message) -> SFTPFailure {
-        SFTPFailure(step: step, path: directory, status: libssh2_sftp_last_error(channel))
+        let status = libssh2_sftp_last_error(channel)
+        if step == .createHistoryError, status == LIBSSH2_FX_PERMISSION_DENIED {
+            return SFTPFailure(step: .createDenied, path: directory, status: status)
+        }
+        if step == .historyDirectory, directory != parent,
+           status == LIBSSH2_FX_NO_SUCH_FILE || status == LIBSSH2_FX_NO_SUCH_PATH {
+            return SFTPFailure(step: .missingServerHistory, path: directory, status: status)
+        }
+        return SFTPFailure(step: step, path: directory, status: status)
     }
 
     deinit { libssh2_sftp_shutdown(channel) }
 
     func list() throws -> Set<String> {
+        try entries(foldersOnly: false)
+    }
+
+    static func browse(_ profile: ServerProfile) async throws -> (parent: String, folders: [String]) {
+        guard profile.service == "SFTP", profile.valid else { throw ServerError.invalid }
+        try Task.checkCancellation()
+        let files = try SFTPFiles(profile, target: .parent)
+        let folders = try files.entries(foldersOnly: true).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
+        return (files.parent, folders)
+    }
+
+    private func entries(foldersOnly: Bool) throws -> Set<String> {
         guard let handle = libssh2_sftp_open_ex(channel, directory, UInt32(directory.utf8.count), 0, 0,
                                                 LIBSSH2_SFTP_OPENDIR) else { throw failure(.historyDirectory) }
         defer { libssh2_sftp_close_handle(handle) }
@@ -93,11 +121,23 @@ final class SFTPFiles: ServerFiles {
         var total = 0
         while true {
             try Task.checkCancellation()
-            let n = libssh2_sftp_readdir_ex(handle, &bytes, bytes.count, nil, 0, nil)
+            var attrs = LIBSSH2_SFTP_ATTRIBUTES()
+            let n = libssh2_sftp_readdir_ex(handle, &bytes, bytes.count, nil, 0, &attrs)
             if n == 0 { return entries }
+            guard n > 0 else { throw failure(.historyDirectory) }
             total += Int(n)
-            guard n > 0, total <= 16 * 1024 * 1024 else { throw ServerError.connection }
-            entries.insert(String(decoding: bytes.prefix(Int(n)).map { UInt8(bitPattern: $0) }, as: UTF8.self))
+            guard total <= 16 * 1024 * 1024 else { throw ServerError.connection }
+            let raw = bytes.prefix(Int(n)).map { UInt8(bitPattern: $0) }
+            if foldersOnly {
+                guard attrs.flags & UInt(LIBSSH2_SFTP_ATTR_PERMISSIONS) != 0,
+                      attrs.permissions & UInt(LIBSSH2_SFTP_S_IFMT) == UInt(LIBSSH2_SFTP_S_IFDIR),
+                      let name = String(bytes: raw, encoding: .utf8),
+                      name != ".", name != "..", !name.contains("/"),
+                      name.rangeOfCharacter(from: .controlCharacters) == nil else { continue }
+                entries.insert(name)
+            } else {
+                entries.insert(String(decoding: raw, as: UTF8.self))
+            }
         }
     }
 

@@ -167,6 +167,11 @@
 "testConnection" = "Testar ligação";
 "testingConnection" = "A testar a ligação…";
 "historyDirectory" = "Não é possível abrir a pasta. Verifique o caminho e as permissões de leitura.";
+"browseServer" = "Explorar pastas do servidor…";
+"useFolder" = "Usar esta pasta";
+"createDenied" = "O servidor recusou a criação da pasta aqui. Escolha uma pasta ou partilha com permissão de escrita.";
+"noSubfolders" = "Não há subpastas na lista.";
+"missingServerHistory" = "Não foi encontrado nenhum histórico aqui. Verifique o caminho da pasta superior ou selecione «Novo histórico».";
 "historyMarker" = "Impono History/key.impono está ausente, é inválido ou não pode ser lido.";
 "createHistoryError" = "Não é possível criar Impono History. Verifique se a pasta já existe e se tem permissão de escrita.";
 "writeHistoryError" = "Não é possível gravar ficheiros em Impono History.";

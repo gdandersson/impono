@@ -167,6 +167,11 @@
 "testConnection" = "Otestovat připojení";
 "testingConnection" = "Testování připojení…";
 "historyDirectory" = "Složku nelze otevřít. Zkontrolujte cestu a práva ke čtení.";
+"browseServer" = "Procházet složky serveru…";
+"useFolder" = "Použít tuto složku";
+"createDenied" = "Server zde zakázal vytvoření složky. Vyberte složku nebo sdílené umístění s právem zápisu.";
+"noSubfolders" = "Nejsou uvedeny žádné podsložky.";
+"missingServerHistory" = "Zde nebyla nalezena žádná historie. Zkontrolujte cestu k nadřazené složce nebo vyberte „Nová historie“.";
 "historyMarker" = "Soubor Impono History/key.impono chybí, je neplatný nebo nečitelný.";
 "createHistoryError" = "Nelze vytvořit Impono History. Zkontrolujte, zda složka již existuje a zda máte právo zápisu.";
 "writeHistoryError" = "Do složky Impono History nelze zapisovat soubory.";

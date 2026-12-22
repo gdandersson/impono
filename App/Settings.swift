@@ -312,8 +312,8 @@ struct SyncSettings: View {
                 }
                 if provider != "FTP" && provider != "SFTP" {
                     Text(tr(.folderInfo)).font(.callout).foregroundStyle(.secondary)
+                    SyncSetupFields(setup: $setup)
                 }
-                SyncSetupFields(setup: $setup)
             }.onAppear {
                 guard !setup.loaded else { return }
                 do { setup.offer(try model.syncStore.savedKey()) }
@@ -324,7 +324,7 @@ struct SyncSettings: View {
                 Text(tr(.syncInfo))
                     .font(.callout).foregroundStyle(.secondary)
                 if provider == "FTP" || provider == "SFTP" {
-                    ServerForm(service: provider, setup: setup) { server, secret, joining in
+                    ServerForm(service: provider, setup: $setup) { server, secret, joining in
                         try await model.configure(server, key: secret, joining: joining)
                     }.id(provider).disabled(model.preparing)
                     if model.preparing { ProgressView() }

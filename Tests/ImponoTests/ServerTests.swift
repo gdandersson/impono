@@ -21,6 +21,41 @@ final class ServerTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(Folder.self, from: old).credential)
     }
 
+    @MainActor private func checkNAS(_ server: ServerProfile, port: String) async throws {
+        var nas = server
+        nas.port = port
+        nas.path = "."
+        let fixture = SyncStoreTests.Fixture()
+        let store = fixture.store
+        try FileManager.default.createDirectory(at: fixture.directory, withIntermediateDirectories: true)
+        let key = try XCTUnwrap(store.savedKey())
+        do {
+            try await nas.testConnection(joiningWith: key)
+            XCTFail("Missing history accepted")
+        } catch let failure as SFTPFailure {
+            XCTAssertEqual(failure.step, .missingServerHistory)
+            XCTAssertEqual(failure.status, 2)
+        }
+        do {
+            _ = try await store.connect(server: nas, key: key, joining: false, allowed: { true })
+            XCTFail("Created a folder above the writable share")
+        } catch let failure as SFTPFailure {
+            XCTAssertEqual(failure.step, .createDenied)
+            XCTAssertEqual(failure.path, "/Impono History")
+            XCTAssertEqual(failure.status, 3)
+        }
+        let listing = try await SFTPFiles.browse(nas)
+        XCTAssertEqual(listing.parent, "/")
+        XCTAssertEqual(listing.folders, ["home"])
+        XCTAssertNil(try store.load().folder)
+        XCTAssertEqual(fixture.secrets, ["Sync": key])
+        nas.path = listing.parent + (try XCTUnwrap(listing.folders.first))
+        _ = try await store.connect(server: nas, key: key, joining: false, allowed: { true })
+        XCTAssertNotNil(try fixture.store.load().folder)
+        XCTAssertEqual(try fixture.store.savedKey(), key)
+        try await nas.testConnection(joiningWith: key)
+    }
+
     @MainActor func testLoopbackServers() async throws {
         let env = ProcessInfo.processInfo.environment
         guard let phase = env["IMPONO_SERVER_TEST"] else { throw XCTSkip("Use Scripts/check-servers.py") }
@@ -46,13 +81,27 @@ final class ServerTests: XCTestCase {
             try await profile.testConnection()
             if phase == "create" {
                 if service == "SFTP" {
+                    try await checkNAS(profile, port: XCTUnwrap(env["NAS_PORT"]))
                     var login = profile
                     login.path = "."
                     let parent = try await login.testConnection()
                     XCTAssertEqual(parent, "/")
+                    let listing = try await SFTPFiles.browse(login)
+                    XCTAssertEqual(listing.parent, "/")
+                    XCTAssertTrue(listing.folders.contains("home"))
+                    XCTAssertTrue(listing.folders.contains("Test folder"))
+                    XCTAssertFalse(listing.folders.contains("sample.txt"))
+                    XCTAssertFalse(listing.folders.contains(".."))
+                    XCTAssertFalse(listing.folders.contains("Impono History"))
+                    var home = login
+                    home.path = "/home"
+                    let children = try await SFTPFiles.browse(home)
+                    XCTAssertTrue(children.folders.isEmpty)
+                    try await home.prepare(key: secret, joining: false)
+                    try await home.testConnection(joiningWith: secret)
                     try await login.prepare(key: secret, joining: false)
                     try await login.testConnection(joiningWith: secret)
-                    for (path, step) in [("/Read only", Message.createHistoryError),
+                    for (path, step) in [("/Read only", Message.createDenied),
                                          ("/No upload", .writeHistoryError), ("/No rename", .renameHistoryError)] {
                         login.path = path
                         try await login.testConnection()
@@ -70,7 +119,9 @@ final class ServerTests: XCTestCase {
                     try await profile.testConnection(joiningWith: secret)
                     XCTFail("Connection test accepted a missing history")
                 } catch ServerError.historyDirectory {} catch let failure as SFTPFailure {
-                    XCTAssertEqual(failure.step, .historyDirectory)
+                    XCTAssertEqual(failure.step, .missingServerHistory)
+                    XCTAssertEqual(failure.status, 2)
+                    XCTAssertEqual(failure.path, "/Test folder/Impono History")
                 }
                 var invalid = profile
                 invalid.path = "/Not present"

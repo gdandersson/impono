@@ -167,6 +167,11 @@
 "testConnection" = "Verbinding testen";
 "testingConnection" = "Verbinding testen…";
 "historyDirectory" = "Kan de map niet openen. Controleer het pad en de leesrechten.";
+"browseServer" = "Servermappen bekijken…";
+"useFolder" = "Deze map gebruiken";
+"createDenied" = "De server weigerde hier een map aan te maken. Kies een map of gedeelde locatie met schrijfrechten.";
+"noSubfolders" = "Geen submappen weergegeven.";
+"missingServerHistory" = "Hier is geen geschiedenis gevonden. Controleer het pad naar de bovenliggende map of kies ‘Nieuwe geschiedenis’.";
 "historyMarker" = "Impono History/key.impono ontbreekt, is ongeldig of is niet leesbaar.";
 "createHistoryError" = "Kan Impono History niet aanmaken. Controleer of de map al bestaat en of je schrijfrechten hebt.";
 "writeHistoryError" = "Kan geen bestanden schrijven in Impono History.";

@@ -28,7 +28,8 @@ enum AppLanguage {
 enum Message: String, CaseIterable {
     case host, port, username, password, path, ftpWarning, readHostKey, verifyHostKey
     case hostChanged, invalidServer, serverError, serverInfo
-    case historyDirectory, historyMarker, createHistoryError, writeHistoryError, renameHistoryError, archiveVerified, savedKeyHint
+    case browseServer, useFolder, createDenied, noSubfolders
+    case historyDirectory, missingServerHistory, historyMarker, createHistoryError, writeHistoryError, renameHistoryError, archiveVerified, savedKeyHint
     case testConnection, testingConnection, connectionOK, connectionFailed
     case saveClipboard, mobileTip
     case about, aboutCredit, versionBuild, language, systemLanguage, pasteDenied, relaunchHint, relaunch, showApp

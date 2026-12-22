@@ -167,6 +167,11 @@
 "testConnection" = "Testaa yhteys";
 "testingConnection" = "Testataan yhteyttä…";
 "historyDirectory" = "Kansiota ei voi avata. Tarkista polku ja lukuoikeus.";
+"browseServer" = "Selaa palvelimen kansioita…";
+"useFolder" = "Käytä tätä kansiota";
+"createDenied" = "Palvelin esti kansion luomisen tähän. Valitse kansio tai verkkojako, johon voit kirjoittaa.";
+"noSubfolders" = "Alikansioita ei ole luettelossa.";
+"missingServerHistory" = "Tästä sijainnista ei löytynyt historiaa. Tarkista yläkansion polku tai valitse ”Uusi historia”.";
 "historyMarker" = "Impono History/key.impono puuttuu, on virheellinen tai sitä ei voi lukea.";
 "createHistoryError" = "Impono History -kansiota ei voi luoda. Tarkista, onko kansio jo olemassa ja onko sinulla kirjoitusoikeus.";
 "writeHistoryError" = "Impono History -kansioon ei voi kirjoittaa tiedostoja.";

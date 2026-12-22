@@ -167,6 +167,11 @@
 "testConnection" = "测试连接";
 "testingConnection" = "正在测试连接…";
 "historyDirectory" = "无法打开文件夹。请检查路径和读取权限。";
+"browseServer" = "浏览服务器文件夹…";
+"useFolder" = "使用此文件夹";
+"createDenied" = "服务器拒绝在此处创建文件夹。请选择可写入的文件夹或共享位置。";
+"noSubfolders" = "未列出子文件夹。";
+"missingServerHistory" = "此处未找到历史记录。请检查父文件夹路径，或选择“新建历史记录”。";
 "historyMarker" = "Impono History/key.impono 缺失、无效或无法读取。";
 "createHistoryError" = "无法创建 Impono History。请检查文件夹是否已存在，以及你是否有写入权限。";
 "writeHistoryError" = "无法在 Impono History 中写入文件。";

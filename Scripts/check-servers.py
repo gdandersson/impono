@@ -40,13 +40,21 @@ class SFTP(asyncssh.SFTPServer):
         return super().rename(oldpath, newpath)
 
 
+class NAS(asyncssh.SFTPServer):
+    def mkdir(self, path, attrs):
+        if path != b"/home/Impono History":
+            raise asyncssh.SFTPPermissionDenied("Create folders inside a share")
+        return super().mkdir(path, attrs)
+
+
 async def check(root):
     logging.basicConfig(level=logging.ERROR)
     for service in ["FTP", "SFTP"]:
         (root / service / "Test folder").mkdir(parents=True)
         (root / service / "Other").mkdir()
-    for path in ["Read only", "No upload", "No rename"]:
+    for path in ["Read only", "No upload", "No rename", "home"]:
         (root / "SFTP" / path).mkdir()
+    (root / "SFTP" / "sample.txt").touch()
     auth = DummyAuthorizer()
     auth.add_user("fixture", "local test", str(root / "FTP"), perm="elradfmw")
     FTPHandler.authorizer = auth
@@ -63,8 +71,11 @@ async def check(root):
     key = asyncssh.generate_private_key("ssh-ed25519")
     ssh = await asyncssh.create_server(SSH, "127.0.0.1", 0, server_host_keys=[key],
         sftp_factory=lambda chan: SFTP(chan, chroot=str(root / "SFTP")))
+    (root / "NAS" / "home").mkdir(parents=True)
+    nas = await asyncssh.create_server(SSH, "127.0.0.1", 0, server_host_keys=[key],
+        sftp_factory=lambda chan: NAS(chan, chroot=str(root / "NAS")))
     env = dict(os.environ, FTP_PORT=str(ftp.socket.getsockname()[1]), SFTP_PORT=str(ssh.get_port()),
-               SFTP_PIN=key.get_fingerprint())
+               NAS_PORT=str(nas.get_port()), SFTP_PIN=key.get_fingerprint())
 
     async def run(phase, *args):
         env["IMPONO_SERVER_TEST"] = phase
@@ -75,6 +86,8 @@ async def check(root):
     try:
         swift = ["swift", "test", "--filter", "ServerTests"]
         await run("create", *swift)
+        assert not (root / "NAS" / "Impono History").exists()
+        assert (root / "NAS" / "home" / "Impono History" / "key.impono").is_file()
         assert not (root / "SFTP" / "Read only" / "Impono History").exists()
         assert not list((root / "SFTP" / "No upload" / "Impono History").iterdir())
         assert not list((root / "SFTP" / "No rename" / "Impono History").iterdir())
@@ -93,6 +106,8 @@ async def check(root):
         thread.join()
         ssh.close()
         await ssh.wait_closed()
+        nas.close()
+        await nas.wait_closed()
 
 
 if __name__ == "__main__":

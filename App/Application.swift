@@ -36,6 +36,8 @@ final class Shelf: NSPanel {
 final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
     let model = Model()
     private var status: NSStatusItem!
+    private var spinner: Timer?
+    private var spinnerFrame = 0
     private(set) var panel: Shelf?
     private var settings: NSWindow?
     private var welcome: NSWindow?
@@ -64,14 +66,19 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         }
     }
 
-    private func start() {
-        installEditMenu()
-        status = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    func installStatusItem(_ item: NSStatusItem) {
+        status = item
         status.button?.target = self
         status.button?.action = #selector(statusClick(_:))
         status.button?.sendAction(on: [.leftMouseUp, .rightMouseUp])
         updateIcon()
         model.stateChanged = { [weak self] in self?.updateIcon() }
+        model.syncActivity = { [weak self] active in self?.showSyncActivity(active) }
+    }
+
+    private func start() {
+        installEditMenu()
+        installStatusItem(NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength))
         model.languageChanged = { [weak self] in
             self?.installEditMenu()
             self?.settings?.title = "Impono · " + tr(.settings)
@@ -131,9 +138,32 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         NSApp.mainMenu = bar
     }
 
+    private func showSyncActivity(_ active: Bool) {
+        guard active else {
+            guard let spinner else { return }
+            spinner.invalidate()
+            self.spinner = nil
+            updateIcon()
+            return
+        }
+        guard spinner == nil else { return }
+        spinnerFrame = 0
+        let timer = Timer(timeInterval: 0.08, repeats: true) { [weak self] timer in
+            MainActor.assumeIsolated {
+                guard let self else { timer.invalidate(); return }
+                self.spinnerFrame = (self.spinnerFrame + 1) % 12
+                self.updateIcon()
+            }
+        }
+        spinner = timer
+        updateIcon()
+        RunLoop.main.add(timer, forMode: .common)
+    }
+
     func updateIcon() {
-        let title = "Impono · " + tr(model.recording ? .recording : .inactive)
-        status.button?.image = Brand.menuIcon(recording: model.recording, title: title)
+        let title = "Impono · " + tr(spinner != nil ? .syncing : model.recording ? .recording : .inactive)
+        status.button?.image = Brand.menuIcon(recording: model.recording, title: title,
+                                              frame: spinner == nil ? nil : spinnerFrame)
         let action: Message = !model.consent ? .setupApp : (model.locked ? .unlock : .show)
         let hint = model.issue == nil ? title : tr(.issue)
         status.button?.toolTip = tr(action) + "  " + model.shortcut(.history).label + "\n" + hint
@@ -165,6 +195,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
             if !model.paused || !model.locked {
                 add(tr(model.paused ? .resume : .pause), #selector(pause))
             }
+            if model.folder != nil { add(tr(.syncNow), #selector(syncNow)) }
             if model.issue != nil { add(tr(.issue), nil) }
             menu.addItem(.separator())
             add(tr(.settings) + "…", #selector(preferences))
@@ -179,6 +210,8 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
     @objc private func showHistory() {
         if let panel { panel.makeKeyAndOrderFront(nil) } else { toggle() }
     }
+
+    @objc private func syncNow() { model.syncNow() }
 
     @objc private func pause() {
         guard !model.locked || !model.paused else { return }
@@ -298,7 +331,7 @@ final class Application: NSObject, NSApplicationDelegate, NSWindowDelegate {
         Task {
             defer { pasting = false }
             do {
-                let clip = try await model.vault.fetch(id)
+                let clip = try await model.vault.forPaste(id)
                 guard current === panel, !model.locked, model.selected == id else { return }
                 guard let version = model.write(clip, plain: plain) else { NSSound.beep(); return }
                 dismiss()

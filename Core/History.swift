@@ -52,6 +52,14 @@ public struct Clip: Codable, Identifiable, Equatable, Sendable {
     public let kind: Kind
     public let text: String
     public let items: [[String: Data]]
+    // Local to the receiving vault. Older records have no origin field.
+    private var receivedViaSync: Bool?
+
+    public func forStorage(receivedViaSync: Bool) -> Self {
+        var copy = self
+        copy.receivedViaSync = receivedViaSync ? true : nil
+        return copy
+    }
 
     public init(id: UUID = UUID(), date: Date = Date(), source: String, bundleID: String? = nil,
                 kind: Kind, text: String, items: [[String: Data]]) {
@@ -65,14 +73,49 @@ public struct Clip: Codable, Identifiable, Equatable, Sendable {
     }
 
     public var summary: Summary {
-        Summary(id: id, date: date, source: source, bundleID: bundleID, kind: kind, text: text)
+        var files = kind == .file ? items.compactMap(FilePreview.init) : []
+        if kind == .file, files.isEmpty, text.hasPrefix("file://") {
+            files = text.split(whereSeparator: \.isNewline).compactMap {
+                FilePreview(["public.file-url": Data($0.utf8)])
+            }
+        }
+        return Summary(id: id, date: date, source: source, bundleID: bundleID, kind: kind,
+                       text: files.isEmpty ? text : files.map(\.name).joined(separator: "\n"),
+                       receivedViaSync: receivedViaSync == true, files: files)
     }
 
     public func representations(plain: Bool) -> [[String: Data]] {
         if plain && !text.isEmpty && kind != .image && kind != .file {
             return [["public.utf8-plain-text": Data(text.utf8)]]
         }
-        return items
+        return kind == .file ? items.map { $0.filter { $0.key != FilePreview.localSizeKey } } : items
+    }
+}
+
+public struct FilePreview: Equatable, Sendable {
+    public static let nameKey = "com.impono.file-name"
+    public static let sizeKey = "com.impono.file-size"
+    public static let localSizeKey = "com.impono.local-file-size"
+    public let name: String
+    public let bytes: Int?
+
+    // Never open a path from history. It can refer to a different machine.
+    init?(_ item: [String: Data]) {
+        if let data = item[Self.nameKey], let filename = String(data: data, encoding: .utf8) {
+            name = filename
+        } else if let data = item["public.file-url"],
+                  let url = URL(dataRepresentation: data, relativeTo: nil), url.isFileURL {
+            name = url.lastPathComponent
+        } else { return nil }
+        bytes = (item[Self.sizeKey] ?? item[Self.localSizeKey]).flatMap { Int(String(decoding: $0, as: UTF8.self)) }
+    }
+
+    public func sizeLabel(locale: Locale) -> String? {
+        guard let bytes, bytes >= 0 else { return nil }
+        let mb = Double(bytes) / 1_048_576
+        let small = mb > 0 && mb < 0.01
+        let number = (small ? 0.01 : mb).formatted(.number.precision(.fractionLength(0...2)).locale(locale))
+        return (small ? "<" : "") + number + " MB"
     }
 }
 
@@ -83,6 +126,8 @@ public struct Summary: Identifiable, Equatable, Sendable {
     public let bundleID: String?
     public let kind: Kind
     public let text: String
+    public let receivedViaSync: Bool
+    public let files: [FilePreview]
 
     public func matches(query: String, filter: Kind?) -> Bool {
         guard filter == nil || kind == filter else { return false }

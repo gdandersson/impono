@@ -19,6 +19,27 @@ sealed class Preferences
     public bool Login { get; set; }
     public bool Previews { get; set; }
     public int Days { get; set; } = 30;
+    public int SyncLimitMB { get; set; }
+    public int DownloadIntervalSeconds { get; set; } = SyncSchedule.DefaultSeconds;
+    public bool BatchUploads { get; set; }
+    public static readonly string PasteCache = Path.Combine(root,"Paste");
+
+    public static void CleanPastes(Guid? id = null)
+    {
+        try
+        {
+            if (!Directory.Exists(PasteCache)) return;
+            foreach (var folder in new DirectoryInfo(PasteCache).EnumerateDirectories())
+            {
+                if (folder.Name.Length != 73 || folder.Name[36] != '-' ||
+                    !Guid.TryParseExact(folder.Name[..36],"D",out var clip) ||
+                    !Guid.TryParseExact(folder.Name[37..],"D",out _)) continue;
+                if (id == clip || (id == null && folder.CreationTimeUtc < DateTime.UtcNow.AddHours(-1))) folder.Delete(true);
+            }
+        }
+        catch (IOException) { } // File still in use. Retry during the next refresh.
+        catch (UnauthorizedAccessException) { }
+    }
     public string Language { get; set; } = "";
     public string? Folder { get; set; }
     public byte[]? SyncKey { get; set; }

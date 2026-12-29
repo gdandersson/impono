@@ -16,9 +16,14 @@ final class Model: ObservableObject {
     private var timer: Timer?
     private var maintenance: Timer?
     private var syncTask: Task<Void, Never>?
+    private var schedule: SyncSchedule
+    private var syncAgain: SyncDirection = []
+    private var pendingWrites = 0
+    private var syncID: UUID?
+    var syncActivity: (Bool) -> Void = { _ in }
     @Published private(set) var preparing = false
     private var syncKey: Data?
-    let syncStore = SyncStore()
+    let syncStore: SyncStore
     var stateChanged: () -> Void = {}
     var languageChanged: () -> Void = {}
     @Published var language = AppLanguage.selection {
@@ -56,7 +61,7 @@ final class Model: ObservableObject {
     @Published var days = UserDefaults.standard.integer(forKey: "days") {
         didSet {
             defaults.set(days, forKey: "days")
-            Task { do { apply(try await vault.prune(days)) } catch { report(error) } }
+            maintain()
         }
     }
     @Published var folder: Folder?
@@ -64,7 +69,9 @@ final class Model: ObservableObject {
     var recording: Bool { consent && !paused && ready }
     var displayedKey: String { locked ? "" : syncKey?.base64EncodedString() ?? "" }
 
-    init() {
+    init(store: SyncStore? = nil) {
+        syncStore = store ?? SyncStore()
+        schedule = SyncSchedule(defaults: syncStore.defaults)
         if days < 1 { days = 30 }
         for action in Action.allCases {
             shortcuts[action] = defaults.data(forKey: action.rawValue).flatMap {
@@ -86,12 +93,15 @@ final class Model: ObservableObject {
                 stateChanged()
                 if folder != nil {
                     syncKey = try syncStore.savedKey()
-                    sync()
+                    sync(schedule.start())
                 }
             } catch { report(error) }
         }
         timer = Timer.scheduledTimer(withTimeInterval: 0.35, repeats: true) { [weak self] _ in
-            MainActor.assumeIsolated { self?.checkPasteboard() }
+            MainActor.assumeIsolated {
+                self?.checkPasteboard()
+                self?.pollSync()
+            }
         }
         timer?.tolerance = 0.08
         maintenance = Timer.scheduledTimer(withTimeInterval: 30, repeats: true) { [weak self] _ in
@@ -102,10 +112,20 @@ final class Model: ObservableObject {
 
     func maintain() {
         guard ready else { return }
+        Task { await vault.cleanPasteCache() }
         if let oldest = rows.last, oldest.date < History.cutoff(days: days) {
-            Task { do { apply(try await vault.prune(days)) } catch { report(error) } }
+            Task {
+                do {
+                    apply(try await vault.prune(days))
+                    sync(schedule.changed())
+                } catch { report(error) }
+            }
         }
-        sync()
+    }
+
+    func pollSync(now: TimeInterval = ProcessInfo.processInfo.systemUptime) {
+        guard ready, folder != nil else { return }
+        sync(schedule.poll(now: now))
     }
 
     func allow() {
@@ -133,9 +153,37 @@ final class Model: ObservableObject {
         do {
             guard let clip = try Clipboard.capture(board, app: NSWorkspace.shared.frontmostApplication),
                   version == board.changeCount else { return }
-            Task {
-                do { apply(try await vault.insert(clip)) } catch { report(error) }
+            var files = [URL]()
+            if clip.kind == .file, clip.bundleID == "com.apple.finder",
+               NSWorkspace.shared.frontmostApplication?.bundleIdentifier == "com.apple.finder" {
+                files = board.readObjects(forClasses: [NSURL.self], options: [.urlReadingFileURLsOnly: true]) as? [URL] ?? []
+                guard version == board.changeCount else { return }
             }
+            Task { await saveCapture(clip, files: files) }
+        } catch { report(error) }
+    }
+
+    func saveCapture(_ clip: Clip, files: [URL]) async {
+        await saveChange {
+            let result = try await vault.capture(clip, files: files, limitMB: defaults.integer(forKey: "syncLimitMB"),
+                                                 syncFiles: folder != nil)
+            apply(result.snapshot)
+            return result.syncable
+        }
+    }
+
+    // A copy can be waiting on the vault when the previous transfer finishes.
+    private func saveChange(_ write: () async throws -> Bool) async {
+        let instant = folder != nil && !syncStore.defaults.bool(forKey: "batchUploads")
+        if instant { pendingWrites += 1 }
+        defer {
+            if instant {
+                pendingWrites -= 1
+                if pendingWrites == 0 && syncTask == nil { syncActivity(false) }
+            }
+        }
+        do {
+            if try await write() { sync(schedule.changed(), showActivity: true) }
         } catch { report(error) }
     }
 
@@ -178,7 +226,12 @@ final class Model: ObservableObject {
 
     func remove(_ ids: Set<UUID>) {
         guard !locked else { return }
-        Task { do { apply(try await vault.delete(ids)); sync() } catch { report(error) } }
+        Task {
+            await saveChange {
+                apply(try await vault.delete(ids))
+                return true
+            }
+        }
     }
 
     func shortcut(_ action: Action) -> Shortcut { shortcuts[action] ?? action.initial }
@@ -262,7 +315,7 @@ final class Model: ObservableObject {
                 }
                 syncKey = key
                 issue = nil
-                sync()
+                sync(schedule.start())
             } catch { report(error) }
         }
     }
@@ -274,15 +327,18 @@ final class Model: ObservableObject {
         folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked })
         syncKey = key
         issue = nil
-        sync()
+        sync(schedule.start())
     }
 
     func disconnect() {
         let credential: String?
         do { credential = try syncStore.disconnect() }
         catch { report(error); return }
+        syncAgain = []
         syncTask?.cancel()
         syncTask = nil
+        syncID = nil
+        syncActivity(false)
         if let credential {
             do { try Keys.forget(credential) } catch { report(error) }
         }
@@ -291,18 +347,45 @@ final class Model: ObservableObject {
         syncStatus = ""
     }
 
-    func sync() {
-        guard let folder, ready, syncTask == nil else { return }
+    func syncNow() {
+        sync(schedule.manual(), showActivity: true)
+    }
+
+    private func sync(_ direction: SyncDirection, showActivity: Bool = false) {
+        guard !direction.isEmpty, let folder, ready else { return }
         guard let key = syncKey else { syncStatus = tr(.noKey); return }
+        if showActivity { syncActivity(true) }
+        if syncTask != nil { syncAgain.formUnion(direction); return }
         syncStatus = tr(.syncing)
+        let id = UUID()
+        syncID = id
         syncTask = Task {
-            defer { if !Task.isCancelled { syncTask = nil } }
             do {
-                let snapshot = try await folder.synchronize(vault: vault, key: key, days: days)
+                let snapshot = try await folder.synchronize(vault: vault, key: key, days: days,
+                                                            limitMB: defaults.integer(forKey: "syncLimitMB"), direction: direction) {
+                    DispatchQueue.main.async {
+                        guard self.syncID == id else { return }
+                        self.syncActivity(true)
+                    }
+                }
                 apply(snapshot)
+                if snapshot.pendingRemovals && !Task.isCancelled { schedule.retryUpload() }
                 if !Task.isCancelled { syncStatus = tr(.synced, Date().formatted(date: .omitted, time: .standard)) }
             } catch {
-                if !Task.isCancelled { syncStatus = error.localizedDescription }
+                if !Task.isCancelled {
+                    if direction.contains(.upload) { schedule.retryUpload() }
+                    syncStatus = error.localizedDescription
+                }
+            }
+            // Deliver start and finish in order even for an instant folder sync.
+            DispatchQueue.main.async {
+                guard self.syncID == id else { return }
+                self.syncID = nil
+                self.syncTask = nil
+                let queued = self.syncAgain
+                self.syncAgain = []
+                if !queued.contains(.upload) && self.pendingWrites == 0 { self.syncActivity(false) }
+                if !queued.isEmpty { self.sync(queued) }
             }
         }
     }

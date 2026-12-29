@@ -107,6 +107,12 @@
 "join" = "Bruk eksisterende";
 "reuseKey" = "Bruk lagret synkroniseringsnøkkel fra Nøkkelring";
 "enterKey" = "Nøkkel fra den andre enheten";
+"downloadInterval" = "Nedlastingsintervall (sekunder)";
+"uploads" = "Opplasting";
+"instant" = "Umiddelbart";
+"batchUploads" = "Hvert 30. sekund";
+"syncLimit" = "Ikke synkroniser noe større enn";
+"syncLimitInfo" = "0 MB betyr ingen grense. Filinnholdet er inkludert. Filer som kopieres sammen, regnes som ett element.";
 "syncInfo" = "Hele historikken, inkludert bilder og appnavn, synkroniseres som krypterte filer. Slettinger og korteste lagringstid gjelder alle tilkoblede enheter.";
 "choose" = "Velg mappe og aktiver synkronisering…";
 "enableSync" = "Aktiver synkronisering";
@@ -130,6 +136,7 @@
 "unprotect" = "Slå av beskyttelsen";
 "noKey" = "Nøkkel mangler. Koble fra og konfigurer på nytt.";
 "syncing" = "Synkroniserer…";
+"receivedViaSync" = "Mottatt via synkronisering";
 "synced" = "Sist synkronisert %@";
 
 "keychain" = "Ingen tilgang til Nøkkelring (%@).";

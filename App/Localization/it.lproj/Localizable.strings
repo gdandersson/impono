@@ -107,6 +107,12 @@
 "join" = "Usa esistente";
 "reuseKey" = "Usa la chiave di sincronizzazione salvata nel Portachiavi";
 "enterKey" = "Chiave dell’altro dispositivo";
+"downloadInterval" = "Intervallo di download (secondi)";
+"uploads" = "Caricamenti";
+"instant" = "Immediati";
+"batchUploads" = "Ogni 30 secondi";
+"syncLimit" = "Non sincronizzare elementi più grandi di";
+"syncLimitInfo" = "0 MB significa nessun limite. È incluso il contenuto dei file. I file copiati insieme contano come un unico elemento.";
 "syncInfo" = "L’intera cronologia, incluse immagini e nomi delle app, viene condivisa in file cifrati. Eliminazioni e periodo di conservazione più breve valgono per tutti i dispositivi collegati.";
 "choose" = "Scegli cartella e attiva sincronizzazione…";
 "enableSync" = "Attiva sincronizzazione";
@@ -130,6 +136,7 @@
 "unprotect" = "Disattiva la protezione";
 "noKey" = "Chiave mancante. Disconnetti e configura di nuovo.";
 "syncing" = "Sincronizzazione…";
+"receivedViaSync" = "Ricevuto tramite sincronizzazione";
 "synced" = "Ultima sincronizzazione alle %@";
 
 "keychain" = "Accesso al portachiavi non riuscito (%@).";

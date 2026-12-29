@@ -55,6 +55,10 @@ final class LocalizationTests: XCTestCase {
         app.model.consent = true
         app.model.paused = false
         app.model.locked = false
+        app.model.folder = nil
+        XCTAssertNil(app.statusMenu().item(withTitle: tr(.syncNow)))
+        app.model.folder = Folder(provider: "SFTP", name: "test", credential: "test")
+        XCTAssertNotNil(app.statusMenu().item(withTitle: tr(.syncNow))?.action)
         XCTAssertNotNil(app.statusMenu().item(withTitle: tr(.pause)))
         app.model.paused = true
         XCTAssertNotNil(app.statusMenu().item(withTitle: tr(.resume)))

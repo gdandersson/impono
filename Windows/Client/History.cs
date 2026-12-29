@@ -9,6 +9,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Data;
 using System.Windows.Input;
 using System.Windows.Media;
 using static Impono.Messages;
@@ -30,7 +31,27 @@ public sealed partial class Shelf
     int selected;
     List<Clip> visible = [];
     Action<Shortcut>? recording;
-    static readonly Brush accent = new SolidColorBrush(Color.FromRgb(0,142,121));
+    // Choose the same two ink colors as the Mac overlay, including when
+    // Windows changes the foreground while a window is already showing.
+    sealed class MintInk : IValueConverter
+    {
+        static readonly Brush light = new SolidColorBrush(Color.FromRgb(0,105,83));
+        static readonly Brush dark = new SolidColorBrush(Color.FromRgb(105,237,199));
+        public object Convert(object value, Type type, object parameter, CultureInfo culture)
+        {
+            if (SystemParameters.HighContrast) return SystemColors.HighlightBrush;
+            return value is SolidColorBrush ink && ink.Color.G > 128 ? dark : light;
+        }
+        public object ConvertBack(object value, Type type, object parameter, CultureInfo culture) => Binding.DoNothing;
+    }
+
+    static readonly Binding accent = new(nameof(Foreground)) {
+        RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor,typeof(Window),1),
+        Converter = new MintInk()
+    };
+    static readonly Binding selection = new(nameof(ListBoxItem.IsSelected)) {
+        RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor,typeof(ListBoxItem),1)
+    };
 
     static StackPanel Row() => new() { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
     static TextBlock Label(string value, double size = 14) => new() { Text = value, FontSize = size, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(5), TextWrapping = TextWrapping.Wrap };
@@ -53,7 +74,10 @@ public sealed partial class Shelf
         Left = area.Left / dpi.DpiScaleX + (area.Width / dpi.DpiScaleX - Width)/2;
         Top = area.Top / dpi.DpiScaleY + (area.Height / dpi.DpiScaleY - Height)/(settings ? 2 : 1);
         var page = new DockPanel { Margin = new Thickness(14) };
-        Content = page;
+        Content = settings ? new Border {
+            BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Color.FromArgb(190,123,136,148)),
+            Child = page, SnapsToDevicePixels = true
+        } : page;
         var tools = Row();
         tools.HorizontalAlignment = HorizontalAlignment.Right;
         if (!settings)
@@ -66,9 +90,13 @@ public sealed partial class Shelf
         var title = new DockPanel();
         DockPanel.SetDock(tools,Dock.Right);
         title.Children.Add(tools);
-        var name = Label("▣  " + (settings ? "Impono  ·  " + T("settings") : T("history")),19);
+        title.Children.Add(new Image { Source = Icon, Width = 32, Height = 32, Margin = new Thickness(0,0,3,0) });
+        var name = Label(settings ? "Impono  ·  " + T("settings") : T("history"),19);
         name.FontWeight = FontWeights.SemiBold;
-        name.Foreground = accent;
+        name.SetBinding(TextBlock.ForegroundProperty,accent);
+        if (settings) title.MouseLeftButtonDown += (_,e) => {
+            if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+        };
         title.Children.Add(name);
         DockPanel.SetDock(title,Dock.Top);
         page.Children.Add(title);
@@ -105,8 +133,16 @@ public sealed partial class Shelf
         page.Children.Add(scroller);
         var panel = new FrameworkElementFactory(typeof(VirtualizingStackPanel));
         panel.SetValue(VirtualizingStackPanel.OrientationProperty,Orientation.Horizontal);
+        // Strip the system selection block. The card draws its own persistent
+        // outline even when focus is on the search field or the window.
+        var container = new Style(typeof(ListBoxItem));
+        container.Setters.Add(new Setter(Control.TemplateProperty, new ControlTemplate(typeof(ListBoxItem)) {
+            VisualTree = new FrameworkElementFactory(typeof(ContentPresenter))
+        }));
+        container.Setters.Add(new Setter(FocusVisualStyleProperty,null));
         results = new ListBox {
             ItemsPanel = new ItemsPanelTemplate(panel), BorderThickness = new Thickness(0),
+            ItemContainerStyle = container, Padding = new Thickness(0),
             ItemTemplate = new DataTemplate { VisualTree = new FrameworkElementFactory(typeof(PreviewCard)) },
             Background = Brushes.Transparent, Margin = new Thickness(0,6,0,0)
         };
@@ -165,7 +201,7 @@ public sealed partial class Shelf
             recording = null;
             if (key == Key.Escape) Layout(true); else set(gesture);
         }
-        else if (key == Key.Escape) { if (query.IsKeyboardFocused) Focus(); else Dismiss(); }
+        else if (key == Key.Escape) Dismiss();
         else if (preferences) return;
         else if (gesture == prefs.Paste || gesture == prefs.Plain) Paste(gesture == prefs.Plain);
         else if (gesture == new Shortcut(Key.F,ModifierKeys.Control)) query.Focus();
@@ -184,9 +220,24 @@ public sealed partial class Shelf
     {
         static readonly HttpClient client = new(new HttpClientHandler { UseCookies = false })
             { Timeout = TimeSpan.FromSeconds(6), MaxResponseContentBufferSize = 512*1024 };
+        readonly Border surface = new() {
+            Width = 246, Height = 196, Padding = new Thickness(10), CornerRadius = new CornerRadius(15),
+            BorderThickness = new Thickness(1), BorderBrush = new SolidColorBrush(Color.FromArgb(42,128,128,128))
+        };
+
         public PreviewCard()
         {
-            Width = 244; Height = 190; Padding = new Thickness(10); CornerRadius = new CornerRadius(14);
+            Margin = new Thickness(4,2,4,2);
+            BorderThickness = new Thickness(2);
+            Padding = new Thickness(1);
+            CornerRadius = new CornerRadius(18);
+            VerticalAlignment = VerticalAlignment.Center;
+            Child = surface;
+            var style = new Style(typeof(PreviewCard));
+            var active = new DataTrigger { Binding = selection, Value = true };
+            active.Setters.Add(new Setter(BorderBrushProperty, accent));
+            style.Triggers.Add(active);
+            Style = style;
             Loaded += (_,_) => Draw();
             DataContextChanged += (_,_) => { if (IsLoaded) Draw(); };
         }
@@ -195,22 +246,91 @@ public sealed partial class Shelf
         {
             if (DataContext is not Clip clip || Window.GetWindow(this) is not Shelf shelf) return;
             var panel = new DockPanel();
-            Child = panel;
+            surface.Child = panel;
+            var top = new DockPanel();
+            var check = new System.Windows.Shapes.Path {
+                Width = 16, Height = 16, Margin = new Thickness(4),
+                Data = Geometry.Parse("F0 M8,0 A8,8 0 1 1 8,16 A8,8 0 1 1 8,0 Z M3,8 L4.4,6.6 7,9.2 11.6,4.6 13,6 7,12 Z")
+            };
+            check.SetBinding(VisibilityProperty,new Binding(nameof(ListBoxItem.IsSelected)) {
+                RelativeSource = selection.RelativeSource, Converter = new BooleanToVisibilityConverter()
+            });
+            check.SetBinding(System.Windows.Shapes.Shape.FillProperty,accent);
+            DockPanel.SetDock(check,Dock.Right);
+            top.Children.Add(check);
             var header = Label(T(clip.Kind));
             header.FontWeight = FontWeights.SemiBold;
-            DockPanel.SetDock(header,Dock.Top);
-            panel.Children.Add(header);
+            top.Children.Add(header);
+            DockPanel.SetDock(top,Dock.Top);
+            panel.Children.Add(top);
             var age = DateTime.UtcNow - clip.Date;
             var time = age.TotalHours >= 24 ? clip.Date.ToLocalTime().ToString("g",Locale)
                 : age.TotalHours >= 1 ? $"{(int)age.TotalHours} h" : age.TotalMinutes >= 1 ? $"{(int)age.TotalMinutes} min" : $"{Math.Max(0,(int)age.TotalSeconds)} s";
-            var footer = Label(clip.Source + "  ·  " + time,12);
-            footer.MaxHeight = 32;
+            var footer = new DockPanel { Margin = new Thickness(5,5,5,0) };
+            var timestamp = Label(time,12);
+            DockPanel.SetDock(timestamp,Dock.Right);
+            footer.Children.Add(timestamp);
+            // Apple bundle IDs also identify older Apple imports on Windows.
+            if (clip.ReceivedViaSync || clip.BundleID != null)
+            {
+                var symbol = new System.Windows.Shapes.Path {
+                    Data = new GeometryGroup { Children = new GeometryCollection {
+                        new EllipseGeometry(new Point(3.25,8),2.25,2.25),
+                        new EllipseGeometry(new Point(12.75,3),2.25,2.25),
+                        new EllipseGeometry(new Point(12.75,13),2.25,2.25),
+                        new LineGeometry(new Point(5.25,6.95),new Point(10.75,4.05)),
+                        new LineGeometry(new Point(5.25,9.05),new Point(10.75,11.95))
+                    } },
+                    StrokeThickness = 1.25, Width = 16, Height = 16, ToolTip = T("receivedViaSync")
+                };
+                symbol.SetBinding(System.Windows.Shapes.Shape.StrokeProperty,new Binding(nameof(Foreground)) { Source = timestamp });
+                System.Windows.Automation.AutomationProperties.SetName(symbol,T("receivedViaSync"));
+                footer.Children.Add(symbol);
+            }
+            else if (Desktop.AppIcon(clip) is { } icon)
+                footer.Children.Add(new Image { Source = icon, Width = 16, Height = 16, ToolTip = clip.Source });
+            var source = Label(clip.Source,12);
+            source.TextWrapping = TextWrapping.NoWrap;
+            source.TextTrimming = TextTrimming.CharacterEllipsis;
+            source.ToolTip = clip.Source;
+            footer.Children.Add(source);
             DockPanel.SetDock(footer,Dock.Bottom);
             panel.Children.Add(footer);
             var body = Label(clip.Text[..Math.Min(clip.Text.Length,1000)],16);
             body.TextTrimming = TextTrimming.CharacterEllipsis;
             body.VerticalAlignment = VerticalAlignment.Top;
-            Background = new SolidColorBrush(Color.FromArgb(22,128,128,128));
+            surface.Background = new SolidColorBrush(Color.FromArgb(22,128,128,128));
+            if (clip.Files.Length > 0)
+            {
+                var list = new StackPanel { VerticalAlignment = VerticalAlignment.Center };
+                bool single = clip.Files.Length == 1;
+                foreach (var file in clip.Files.Take(3))
+                {
+                    var row = new DockPanel();
+                    var name = Label(file.Name,single ? 18 : 14);
+                    name.Margin = new Thickness(5,2,5,2);
+                    name.FontWeight = FontWeights.Medium;
+                    name.TextTrimming = TextTrimming.CharacterEllipsis;
+                    name.ToolTip = file.Name;
+                    if (single) name.MaxHeight = 68;
+                    else name.TextWrapping = TextWrapping.NoWrap;
+                    if (file.SizeLabel(Locale) is string label)
+                    {
+                        var size = Label(label,13);
+                        size.Margin = new Thickness(5,2,5,2);
+                        size.Opacity = 0.78;
+                        size.FlowDirection = FlowDirection.LeftToRight;
+                        size.TextWrapping = TextWrapping.NoWrap;
+                        DockPanel.SetDock(size,single ? Dock.Bottom : Dock.Right);
+                        row.Children.Add(size);
+                    }
+                    row.Children.Add(name);
+                    list.Children.Add(row);
+                }
+                if (clip.Files.Length > 3) list.Children.Add(Label("+" + (clip.Files.Length - 3),12));
+                panel.Children.Add(list);
+                return;
+            }
             if (clip.Kind == "color" && Impono.Clip.Classify(clip.Text) == "color")
             {
                 var digits = clip.Text.Trim().Substring(1);
@@ -218,8 +338,10 @@ public sealed partial class Shelf
                 int opacity = digits.Length == 8 ? Convert.ToInt32(digits[6..],16) : 255;
                 byte Channel(int i) => (byte)(Convert.ToInt32(digits.Substring(i,2),16)*opacity/255+255-opacity);
                 var color = Color.FromRgb(Channel(0),Channel(2),Channel(4));
-                Background = new SolidColorBrush(color);
-                System.Windows.Documents.TextElement.SetForeground(panel, color.R*299 + color.G*587 + color.B*114 > 140000 ? Brushes.Black : Brushes.White);
+                surface.Background = new SolidColorBrush(color);
+                var ink = color.R*299 + color.G*587 + color.B*114 > 140000 ? Brushes.Black : Brushes.White;
+                System.Windows.Documents.TextElement.SetForeground(panel, ink);
+                check.Fill = ink;
                 body.FontSize = 25;
             }
             if (clip.Kind == "code") body.FontFamily = new FontFamily("Consolas");

@@ -7,23 +7,38 @@ using System.Linq;
 using System.Reflection;
 using System.Security.Cryptography;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Media;
 using static Impono.Messages;
 
 namespace Impono;
 
 public sealed partial class Shelf
 {
-    ScrollViewer Settings()
+    string settingsTab = "general";
+
+    TabControl Settings()
     {
-        var stack = new StackPanel { Margin = new Thickness(12) };
-        void Heading(string key)
+        var tabs = new TabControl {
+            Margin = new Thickness(0,12,0,0), BorderThickness = new Thickness(0),
+            Background = Brushes.Transparent
+        };
+        StackPanel Tab(string key)
         {
-            var heading = Label(T(key),18);
-            heading.FontWeight = FontWeights.SemiBold;
-            heading.Margin = new Thickness(4,18,4,8);
-            stack.Children.Add(heading);
+            var panel = new StackPanel { Margin = new Thickness(10,14,10,12) };
+            var item = new TabItem {
+                Header = T(key), Tag = key, Padding = new Thickness(11,7,11,7),
+                Content = new ScrollViewer {
+                    Content = panel, VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled
+                }
+            };
+            tabs.Items.Add(item);
+            if (settingsTab == key) tabs.SelectedItem = item;
+            return panel;
         }
+        var stack = Tab("general");
         void ToggleSetting(string key, bool current, Action<bool> update)
         {
             var check = new CheckBox { Content = T(key), IsChecked = current, Margin = new Thickness(5) };
@@ -39,7 +54,6 @@ public sealed partial class Shelf
             row.Children.Add(combo);
             stack.Children.Add(row);
         }
-        Heading("general");
         var languages = Languages.Prepend("").ToArray();
         Picker("language", languages.Select(id => id == "" ? T("systemLanguage") : CultureInfo.GetCultureInfo(id).NativeName).ToArray(),
             Array.IndexOf(languages,prefs.Language), index => {
@@ -53,7 +67,7 @@ public sealed partial class Shelf
         stack.Children.Add(Label(T("storage")+" "+T("secrets")));
         int[] days = [1,3,7,14,30,60,90,180,365];
         Picker("retention",days.Select(n => n.ToString(Locale)+" d").ToArray(),Array.IndexOf(days,prefs.Days),
-            async index => { prefs.Days = days[index]; prefs.Save(); await Refresh(); });
+            async index => { prefs.Days = days[index]; prefs.Save(); await Refresh(SyncDirection.None); await RequestUpload(); });
         ToggleSetting("login",prefs.Login, value => {
             try {
                 using var run = Registry.CurrentUser.CreateSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
@@ -65,7 +79,7 @@ public sealed partial class Shelf
         });
         ToggleSetting("automatic", prefs.Previews, value => { prefs.Previews = value; prefs.Save(); });
         stack.Children.Add(Label(T("previewInfo"),12));
-        Heading("shortcuts");
+        stack = Tab("shortcuts");
         void Record(string key, Shortcut current, Action<Shortcut> setter)
         {
             var line = Row();
@@ -95,16 +109,39 @@ public sealed partial class Shelf
             prefs.Save();
             Layout(true);
         }));
-        Heading("privacy");
-        ToggleSetting("lockHistory", prefs.Locked, async value => {
-            if (await Verify()) { prefs.Locked = value; prefs.Save(); MenuItems(); }
-            if (IsVisible) Layout(true);
+        Action? secretReset = null;
+        stack = Tab("sync");
+        void NumberSetting(string key, int minimum, Func<int> read, Action<int> save, string? suffix = null)
+        {
+            var row = new DockPanel();
+            var label = Label(T(key));
+            var field = new TextBox { Width = 88, Margin = new Thickness(5), TextAlignment = TextAlignment.Right,
+                Text = read().ToString(Locale) };
+            AutomationProperties.SetLabeledBy(field,label);
+            field.TextChanged += (_,_) => {
+                if (!int.TryParse(field.Text,NumberStyles.None,Locale,out var value) || value < minimum || value == read()) return;
+                save(value);
+                prefs.Save();
+            };
+            field.LostKeyboardFocus += (_,_) => field.Text = read().ToString(Locale);
+            if (suffix != null)
+            {
+                var units = Label(suffix);
+                DockPanel.SetDock(units,Dock.Right);
+                row.Children.Add(units);
+            }
+            DockPanel.SetDock(field,Dock.Right);
+            row.Children.Add(field);
+            row.Children.Add(label);
+            stack.Children.Add(row);
+        }
+        NumberSetting("downloadInterval",1,() => prefs.DownloadIntervalSeconds,value => prefs.DownloadIntervalSeconds = value);
+        Picker("uploads",[T("instant"),T("batchUploads")],prefs.BatchUploads ? 1 : 0,index => {
+            prefs.BatchUploads = index == 1;
+            prefs.Save();
         });
-        stack.Children.Add(Button(T("clear"),async () => {
-            if (MessageBox.Show(this,T("clearWarning"),T("clearQuestion"),MessageBoxButton.YesNo) == MessageBoxResult.Yes)
-                await Delete(clips.Select(c => c.Id));
-        }));
-        Heading("sync");
+        NumberSetting("syncLimit",0,() => prefs.SyncLimitMB,value => prefs.SyncLimitMB = value,"MB");
+        stack.Children.Add(Label(T("syncLimitInfo"),12));
         stack.Children.Add(Label(T("syncInfo")));
         if ((prefs.Folder != null || prefs.Server != null) && prefs.SyncKey != null)
         {
@@ -115,9 +152,10 @@ public sealed partial class Shelf
             }
             catch (Exception) { stack.Children.Add(Label(T("serverError"))); }
             stack.Children.Add(Label(syncState));
-            stack.Children.Add(Button(T("syncNow"),async () => { await Refresh(); if (IsVisible) Layout(true); }));
+            stack.Children.Add(Button(T("syncNow"),async () => { await SyncNow(); if (IsVisible) Layout(true); }));
             stack.Children.Add(Label(T("joinInfo")));
             var secret = new TextBlock { Visibility = Visibility.Collapsed, Margin = new Thickness(5), TextWrapping = TextWrapping.Wrap };
+            secretReset = () => { secret.Text = ""; secret.Visibility = Visibility.Collapsed; };
             stack.Children.Add(Button(T("showKey"),() => {
                 secret.Text = Convert.ToBase64String(Preferences.Unprotect(prefs.SyncKey!));
                 secret.Visibility = Visibility.Visible;
@@ -134,16 +172,28 @@ public sealed partial class Shelf
             stack.Children.Add(Button(T("disconnect"),() => {
                 if (syncing) { Notify(T("syncing")); return; }
                 prefs.Folder = null; prefs.Server = null; prefs.SyncKey = null; syncState = "";
-                prefs.Save(); Layout(true);
+                prefs.Save(); MenuItems(); Layout(true);
             }));
         }
         else
         {
             var join = new CheckBox { Content = T("join"), Margin = new Thickness(5) };
             stack.Children.Add(join);
-            var input = new PasswordBox { Margin = new Thickness(5), ToolTip = T("enterKey"), IsEnabled = false };
-            join.Click += (_,_) => input.IsEnabled = join.IsChecked == true;
-            stack.Children.Add(input);
+            var keyFields = new StackPanel { Visibility = Visibility.Collapsed };
+            var keyLabel = Label(T("enterKey"));
+            keyLabel.FontWeight = FontWeights.SemiBold;
+            var input = new PasswordBox {
+                Margin = new Thickness(5,0,5,10), IsEnabled = false, FlowDirection = FlowDirection.LeftToRight
+            };
+            AutomationProperties.SetLabeledBy(input,keyLabel);
+            keyFields.Children.Add(keyLabel);
+            keyFields.Children.Add(input);
+            join.Click += (_,_) => {
+                input.IsEnabled = join.IsChecked == true;
+                keyFields.Visibility = input.IsEnabled ? Visibility.Visible : Visibility.Collapsed;
+                if (input.IsEnabled) input.Focus(); else input.Clear();
+            };
+            stack.Children.Add(keyFields);
             var folderSetup = new StackPanel();
             folderSetup.Children.Add(Label(T("folderInfo")));
             folderSetup.Children.Add(Label("iCloud Drive · Google Drive · OneDrive · " + T("other")));
@@ -154,12 +204,14 @@ public sealed partial class Shelf
                     var dialog = new OpenFolderDialog { Title = T("parent") };
                     if (dialog.ShowDialog(this) != true || !IsVisible) return;
                     var folder = Path.Combine(dialog.FolderName,"Impono History");
-                    var key = input.IsEnabled ? Convert.FromBase64String(input.Password.Trim()) : RandomNumberGenerator.GetBytes(32);
-                    _ = new Archive(folder,key,!input.IsEnabled);
+                    var joining = join.IsChecked == true;
+                    var key = joining ? Convert.FromBase64String(input.Password.Trim()) : RandomNumberGenerator.GetBytes(32);
+                    _ = new Archive(folder,key,!joining);
                     prefs.Folder = folder;
                     prefs.SyncKey = Preferences.Protect(key);
                     prefs.Save();
-                    await Refresh();
+                    MenuItems();
+                    await StartSync();
                     if (IsVisible) Layout(true);
                 }
                 catch (Exception e) { Notify(T(e is CryptographicException or FormatException ? "wrongKey" : "folderError")); }
@@ -168,20 +220,40 @@ public sealed partial class Shelf
             var setup = new ContentControl { Content = folderSetup };
             string[] services = [T("other"),"SFTP","FTP"];
             Picker("service",services,0,index => {
-                setup.Content = index == 0 ? folderSetup : ServerSetup(services[index],join,input,stack);
+                setup.Content = index == 0 ? folderSetup : ServerSetup(services[index],join,input,tabs);
             });
             stack.Children.Add(setup);
         }
-        Heading("about");
+        stack = Tab("privacy");
+        ToggleSetting("lockHistory", prefs.Locked, async value => {
+            if (await Verify()) { prefs.Locked = value; prefs.Save(); MenuItems(); }
+            if (IsVisible) Layout(true);
+        });
+        stack.Children.Add(Button(T("clear"),async () => {
+            if (MessageBox.Show(this,T("clearWarning"),T("clearQuestion"),MessageBoxButton.YesNo) == MessageBoxResult.Yes)
+                await Delete(clips.Select(c => c.Id));
+        }));
+        stack = Tab("about");
+        stack.HorizontalAlignment = HorizontalAlignment.Center;
+        stack.Children.Add(new Image { Source = Icon, Width = 48, Height = 48, Margin = new Thickness(0,14,0,8) });
         var assembly = Assembly.GetExecutingAssembly();
         var version = assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion;
-        var build = FileVersionInfo.GetVersionInfo(assembly.Location).FilePrivatePart;
+        var build = Version.Parse(assembly.GetCustomAttribute<AssemblyFileVersionAttribute>()!.Version).Revision;
         var parts = T("versionBuild").Split("%@");
-        stack.Children.Add(Label($"Impono  {parts[0]}{version}{parts[1]}{build}{parts[2]}"));
+        var versionLabel = Label($"Impono  {parts[0]}{version}{parts[1]}{build}{parts[2]}",16);
+        versionLabel.FontWeight = FontWeights.SemiBold;
+        versionLabel.TextAlignment = TextAlignment.Center;
+        stack.Children.Add(versionLabel);
         const string url = "https://github.com/gdandersson/impono";
         stack.Children.Add(Label(T("aboutCredit").Replace("%@","")));
         stack.Children.Add(Button(url,() => Process.Start(new ProcessStartInfo(url) { UseShellExecute = true })));
         stack.Children.Add(Button(T("quit"),Quit));
-        return new ScrollViewer { Content = stack, VerticalScrollBarVisibility = ScrollBarVisibility.Auto };
+        tabs.SelectionChanged += (_,e) => {
+            if (e.Source != tabs || tabs.SelectedItem is not TabItem item) return;
+            settingsTab = (string)item.Tag;
+            if (recording != null) { recording = null; Layout(true); }
+            secretReset?.Invoke();
+        };
+        return tabs;
     }
 }

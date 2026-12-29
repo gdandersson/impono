@@ -173,7 +173,10 @@ struct Archive {
         let marker = url(id, deleted: true)
         if !files.fileExists(atPath: marker.path) { try seal(Data(), marker) }
         let file = url(id)
-        if files.fileExists(atPath: file.path) { try files.removeItem(at: file) }
+        if files.fileExists(atPath: file.path) {
+            if (try? load(id).kind) == .file { try removeParts(id) }
+            try files.removeItem(at: file)
+        }
     }
 }
 
@@ -186,9 +189,11 @@ actor Vault {
     struct Snapshot: Sendable {
         let revision: Int
         let rows: [Summary]
+        var pendingRemovals = false
     }
 
     func start(days: Int) throws -> Snapshot {
+        Archive.cleanPastes()
         let base = try FileManager.default.url(for: .applicationSupportDirectory, in: .userDomainMask,
                                                appropriateFor: nil, create: true)
         var url = base.appendingPathComponent("Impono/History", isDirectory: true)
@@ -234,10 +239,16 @@ actor Vault {
         return Snapshot(revision: revision, rows: rows.values.sorted { $0.date > $1.date })
     }
 
-    func insert(_ clip: Clip) throws -> Snapshot {
-        try local().put(clip)
+    func insert(_ original: Clip, files: [URL] = [], limitMB: Int = 0, syncFiles: Bool = true) throws -> Snapshot {
+        try capture(original, files: files, limitMB: limitMB, syncFiles: syncFiles).snapshot
+    }
+
+    func capture(_ original: Clip, files: [URL], limitMB: Int, syncFiles: Bool) throws -> (snapshot: Snapshot, syncable: Bool) {
+        let store = try local()
+        let clip = try store.snapshotFiles(original, urls: files, limitMB: limitMB, syncFiles: syncFiles)
+        try store.put(clip)
         rows[clip.id] = clip.summary
-        return snapshot()
+        return (snapshot(), syncFiles && (try? FileTransfer.allowed(clip, limitMB: limitMB)) == true)
     }
 
     func fetch(_ id: UUID) throws -> Clip {
@@ -245,9 +256,16 @@ actor Vault {
         return try local().load(id)
     }
 
+    func forPaste(_ id: UUID) throws -> Clip {
+        try local().preparePaste(fetch(id))
+    }
+
+    func cleanPasteCache() { Archive.cleanPastes() }
+
     func delete(_ ids: Set<UUID>) throws -> Snapshot {
         let store = try local()
         for id in ids {
+            if rows[id]?.kind == .file { Archive.cleanPastes(id: id) }
             try store.remove(id)
             rows[id] = nil
         }
@@ -265,12 +283,15 @@ actor Vault {
         }
     }
 
-    func sync(_ folder: Folder, key: Data, days: Int) throws -> Snapshot {
+    func sync(_ folder: Folder, key: Data, days: Int, limitMB: Int = 0,
+              direction: SyncDirection = .both,
+              onTransfer: @Sendable @escaping () -> Void = {}) throws -> Snapshot {
         try folder.access { url in
             var error: NSError?
             var result: Result<Snapshot, Error>?
             NSFileCoordinator().coordinate(writingItemAt: url, options: [], error: &error) { url in
-                result = Result { try merge(Archive(url, secret: key, create: false), days: days) }
+                result = Result { try merge(Archive(url, secret: key, create: false), days: days,
+                                            limitMB: limitMB, direction: direction, onTransfer: onTransfer) }
             }
             if let error { throw error }
             guard let result else { throw StorageError.folder }
@@ -283,29 +304,42 @@ actor Vault {
         (Set(rows.keys), try local().ids(deleted: true))
     }
 
-    func merge(_ remote: Archive, days: Int, listedIDs: Set<UUID>? = nil) throws -> Snapshot {
+    func merge(_ remote: Archive, days: Int, listedIDs: Set<UUID>? = nil, limitMB: Int = 0,
+               direction: SyncDirection = .both,
+               onTransfer: @Sendable @escaping () -> Void = {}) throws -> Snapshot {
+        var begin: (() -> Void)? = onTransfer
         let store = try local()
         let removed = try store.ids(deleted: true)
         let remoteRemoved = try remote.ids(deleted: true)
         let remoteIDs = try listedIDs ?? remote.ids()
-        for id in remoteRemoved.intersection(Set(rows.keys).union(remoteIDs)) {
+        let download = direction.contains(.download), upload = direction.contains(.upload)
+        var pendingRemovals = false
+        for id in remoteRemoved.intersection(Set(rows.keys).union(remoteIDs)) where download {
             try Task.checkCancellation()
             _ = try remote.open(remote.url(id, deleted: true))
+            if rows[id]?.kind == .file { Archive.cleanPastes(id: id) }
             try store.remove(id)
             rows[id] = nil
-            if remoteIDs.contains(id) { try remote.remove(id) }
+            if upload && remoteIDs.contains(id) { try remote.remove(id) }
         }
         let cutoff = History.cutoff(days: days)
         for id in remoteIDs.subtracting(remoteRemoved) {
             try Task.checkCancellation()
             if removed.contains(id) {
-                try remote.remove(id)
-            } else if rows[id] == nil {
-                let clip = try remote.load(id)
+                if upload { try remote.remove(id) }
+                else { pendingRemovals = true }
+            } else if download && rows[id] == nil {
+                begin?()
+                begin = nil
+                let clip = try remote.load(id).forStorage(receivedViaSync: true)
                 if clip.date < cutoff {
-                    try remote.remove(id)
-                } else {
-                    try store.put(clip)
+                    if upload { try remote.remove(id) }
+                    else {
+                        try store.remove(id)
+                        pendingRemovals = true
+                    }
+                } else if try FileTransfer.allowed(clip, limitMB: limitMB) {
+                    try store.transfer(clip, from: remote)
                     rows[id] = clip.summary
                 }
             }
@@ -313,13 +347,24 @@ actor Vault {
         for row in Array(rows.values) {
             try Task.checkCancellation()
             if row.date < cutoff {
+                if row.kind == .file { Archive.cleanPastes(id: row.id) }
                 try store.remove(row.id)
                 rows[row.id] = nil
-                if remoteIDs.contains(row.id) { try remote.remove(row.id) }
-            } else if !remoteIDs.contains(row.id) {
-                try remote.put(store.load(row.id))
+                if remoteIDs.contains(row.id) {
+                    if upload { try remote.remove(row.id) }
+                    else { pendingRemovals = true }
+                }
+            } else if upload && !remoteIDs.contains(row.id) && !remoteRemoved.contains(row.id) {
+                let clip = try store.load(row.id).forStorage(receivedViaSync: false)
+                if try FileTransfer.allowed(clip, limitMB: limitMB) {
+                    begin?()
+                    begin = nil
+                    try remote.transfer(clip, from: store)
+                }
             }
         }
-        return snapshot()
+        var result = snapshot()
+        result.pendingRemovals = pendingRemovals
+        return result
     }
 }

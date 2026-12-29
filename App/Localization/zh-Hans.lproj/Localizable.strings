@@ -107,6 +107,12 @@
 "join" = "加入现有历史记录";
 "reuseKey" = "使用钥匙串中保存的同步密钥";
 "enterKey" = "另一台设备的同步密钥";
+"downloadInterval" = "下载间隔（秒）";
+"uploads" = "上传";
+"instant" = "立即";
+"batchUploads" = "每 30 秒";
+"syncLimit" = "不同步大于以下大小的项目";
+"syncLimitInfo" = "0 MB 表示不限制。包含文件内容。一起复制的文件按一个项目计算。";
 "syncInfo" = "同步会以加密文件的形式共享全部历史记录，包括图像和应用名称。删除操作和最短保留期限适用于所有已连接设备。";
 "choose" = "选择文件夹并启用同步…";
 "enableSync" = "启用同步";
@@ -130,6 +136,7 @@
 "unprotect" = "关闭历史记录保护";
 "noKey" = "缺少密钥。请断开连接并重新设置。";
 "syncing" = "正在同步…";
+"receivedViaSync" = "通过同步接收";
 "synced" = "上次同步时间 %@";
 
 "keychain" = "无法访问钥匙串（%@）。";

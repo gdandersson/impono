@@ -107,6 +107,12 @@
 "join" = "Rejoindre un historique";
 "reuseKey" = "Utiliser la clé de synchronisation enregistrée dans le trousseau";
 "enterKey" = "Clé de l’autre appareil";
+"downloadInterval" = "Intervalle de téléchargement (secondes)";
+"uploads" = "Envois";
+"instant" = "Immédiatement";
+"batchUploads" = "Toutes les 30 secondes";
+"syncLimit" = "Ne pas synchroniser les éléments de plus de";
+"syncLimitInfo" = "0 Mo signifie sans limite. Le contenu des fichiers est inclus. Les fichiers copiés ensemble comptent comme un seul élément.";
 "syncInfo" = "Tout l’historique, images et noms des apps compris, est partagé sous forme de fichiers chiffrés. Les suppressions et la durée de conservation la plus courte s’appliquent à tous les appareils connectés.";
 "choose" = "Choisir un dossier et activer la synchronisation…";
 "enableSync" = "Activer la synchronisation";
@@ -130,6 +136,7 @@
 "unprotect" = "Désactiver la protection";
 "noKey" = "Clé manquante. Déconnectez-vous et recommencez la configuration.";
 "syncing" = "Synchronisation…";
+"receivedViaSync" = "Reçu par synchronisation";
 "synced" = "Dernière synchronisation à %@";
 
 "keychain" = "Échec de l’accès au trousseau (%@).";

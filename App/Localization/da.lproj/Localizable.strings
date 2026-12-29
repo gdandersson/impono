@@ -107,6 +107,12 @@
 "join" = "Brug eksisterende";
 "reuseKey" = "Brug den gemte synkroniseringsnøgle fra Nøglering";
 "enterKey" = "Nøgle fra den anden enhed";
+"downloadInterval" = "Downloadinterval (sekunder)";
+"uploads" = "Upload";
+"instant" = "Straks";
+"batchUploads" = "Hvert 30. sekund";
+"syncLimit" = "Synkroniser ikke emner større end";
+"syncLimitInfo" = "0 MB betyder ingen grænse. Filindhold medtages. Filer kopieret sammen tæller som ét emne.";
 "syncInfo" = "Hele historikken med billeder og appnavne deles som krypterede arkiver. Sletninger og korteste opbevaringstid gælder alle tilsluttede enheder.";
 "choose" = "Vælg mappe og slå synkronisering til…";
 "enableSync" = "Slå synkronisering til";
@@ -130,6 +136,7 @@
 "unprotect" = "Slå beskyttelsen fra";
 "noKey" = "Nøglen mangler. Afbryd og indstil igen.";
 "syncing" = "Synkroniserer…";
+"receivedViaSync" = "Modtaget via synkronisering";
 "synced" = "Sidst synkroniseret %@";
 
 "keychain" = "Ingen adgang til Nøglering (%@).";

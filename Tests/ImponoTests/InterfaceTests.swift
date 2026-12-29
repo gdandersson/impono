@@ -10,8 +10,10 @@ final class InterfaceTests: XCTestCase {
         let project = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
             .deletingLastPathComponent().deletingLastPathComponent()
         let artwork = project.appendingPathComponent("Resources/Assets.xcassets/AppIcon.appiconset")
+        let windows = try Data(contentsOf: project.appendingPathComponent("Windows/Client/Impono.ico"))
         for size in [16, 32, 64, 128, 256, 512, 1024] {
             let data = try Data(contentsOf: artwork.appendingPathComponent("icon-\(size).png"))
+            if size <= 256 { XCTAssertNotNil(windows.range(of: data), "Missing Windows icon at \(size)px") }
             let bitmap = try XCTUnwrap(NSBitmapImageRep(data: data))
             XCTAssertEqual(bitmap.pixelsWide, size)
             XCTAssertEqual(bitmap.pixelsHigh, size)
@@ -37,6 +39,46 @@ final class InterfaceTests: XCTestCase {
         XCTAssertEqual(active.accessibilityDescription, "Active")
         XCTAssertEqual(paused.accessibilityDescription, "Paused")
         XCTAssertNotEqual(try XCTUnwrap(active.tiffRepresentation), try XCTUnwrap(paused.tiffRepresentation))
+        let first = try XCTUnwrap(Brand.menuIcon(recording: true, title: "Sync", frame: 0))
+        let next = try XCTUnwrap(Brand.menuIcon(recording: true, title: "Sync", frame: 3))
+        XCTAssertTrue(first.isTemplate)
+        XCTAssertEqual(first.size, active.size)
+        XCTAssertNotEqual(try XCTUnwrap(first.tiffRepresentation), try XCTUnwrap(next.tiffRepresentation))
+        XCTAssertEqual(first.tiffRepresentation, Brand.menuIcon(recording: true, title: "Sync", frame: 12)?.tiffRepresentation)
+        let strip = HStack(spacing: 10) {
+            ForEach(0..<12, id: \.self) { frame in
+                if let icon = Brand.menuIcon(recording: frame < 6, title: "Sync", frame: frame) {
+                    Image(nsImage: icon)
+                }
+            }
+        }.frame(width: 380, height: 40).background(Color(nsColor: .windowBackgroundColor))
+        try render(strip, "menu-sync-light", .aqua)
+        try render(strip, "menu-sync-dark", .darkAqua)
+    }
+
+    @MainActor func testNativeStatusItemStopsImmediatelyAfterSync() async throws {
+        _ = NSApplication.shared
+        let item = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        defer { NSStatusBar.system.removeStatusItem(item) }
+        let app = Application()
+        app.installStatusItem(item)
+        let button = try XCTUnwrap(item.button)
+        let idle = try XCTUnwrap(button.image)
+        app.model.syncActivity(true)
+        let first = try XCTUnwrap(button.image)
+        XCTAssertNotEqual(first.tiffRepresentation, idle.tiffRepresentation)
+        app.model.syncActivity(false)
+        XCTAssertEqual(idle.tiffRepresentation, button.image?.tiffRepresentation)
+        app.model.syncActivity(true)
+        try await Task.sleep(for: .milliseconds(350))
+        let moving = try XCTUnwrap(button.image)
+        XCTAssertNotEqual(first.tiffRepresentation, moving.tiffRepresentation)
+        XCTAssertNotEqual(idle.tiffRepresentation, moving.tiffRepresentation)
+        app.model.syncActivity(true)
+        XCTAssertEqual(moving.tiffRepresentation, button.image?.tiffRepresentation)
+        app.model.syncActivity(false)
+        XCTAssertEqual(idle.tiffRepresentation, button.image?.tiffRepresentation)
+        withExtendedLifetime(app) {}
     }
 
     @MainActor func testKeyboardFocusAndLock() throws {
@@ -76,7 +118,7 @@ final class InterfaceTests: XCTestCase {
 
     @MainActor func testLayout() throws {
         _ = NSApplication.shared
-        let model = Model()
+        let model = Model(store: SyncStoreTests.Fixture().store)
         let examples: [(String, String, String)] = [
             ("Notes", "com.apple.Notes", "Send the revised layout to Maya before Thursday’s design review."),
             ("Safari", "com.apple.Safari", "#FFD166"),
@@ -88,9 +130,18 @@ final class InterfaceTests: XCTestCase {
         model.filtered = zip(examples, ages).map { example, age in
             let (app, bundle, text) = example
             return Clip(date: Date().addingTimeInterval(-age), source: app, bundleID: bundle,
-                        kind: Kind.classify(text), text: text, items: []).summary
+                        kind: Kind.classify(text), text: text, items: [])
+                .forStorage(receivedViaSync: app == "Xcode").summary
         }
         model.selected = model.filtered.first?.id
+        let files = try [FileTransfer(name: "Travel plans.pdf", size: 1_572_864),
+                         FileTransfer(name: "Map of Stockholm.png", size: 3_670_016),
+                         FileTransfer(name: "Notes.txt", size: 520),
+                         FileTransfer(name: "Empty.txt", size: 0)]
+        model.filtered.insert(Clip(source: "Finder", bundleID: "com.apple.finder", kind: .file, text: "",
+                                   items: [files[0].record]).summary, at: 1)
+        model.filtered.insert(Clip(source: "Explorer", kind: .file, text: "", items: files.map(\.record))
+            .forStorage(receivedViaSync: true).summary, at: 2)
         for style in ["light", "dark"] {
             let appearance: NSAppearance.Name = style == "light" ? .aqua : .darkAqua
             for width: CGFloat in [1024, 1320] {
@@ -99,6 +150,7 @@ final class InterfaceTests: XCTestCase {
             }
             try render(Welcome(model: model) {}, "welcome-\(style)", appearance)
             try render(Preferences(model: model), "settings-\(style)", appearance)
+            try render(Preferences(model: model, tab: .sync), "sync-settings-\(style)", appearance)
             try render(Preferences(model: model, tab: .about), "about-\(style)", appearance)
         }
     }

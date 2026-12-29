@@ -107,6 +107,12 @@
 "join" = "Gebruik bestaande";
 "reuseKey" = "Bewaarde synchronisatiesleutel uit Sleutelhanger gebruiken";
 "enterKey" = "Sleutel van het andere apparaat";
+"downloadInterval" = "Downloadinterval (seconden)";
+"uploads" = "Uploads";
+"instant" = "Direct";
+"batchUploads" = "Elke 30 seconden";
+"syncLimit" = "Geen onderdelen synchroniseren groter dan";
+"syncLimitInfo" = "0 MB betekent onbeperkt. De inhoud van bestanden telt mee. Samen gekopieerde bestanden tellen als één onderdeel.";
 "syncInfo" = "De hele geschiedenis met afbeeldingen en appnamen wordt versleuteld gedeeld. Verwijderingen en de kortste bewaartermijn gelden voor alle verbonden apparaten.";
 "choose" = "Kies map en schakel synchronisatie in…";
 "enableSync" = "Schakel synchronisatie in";
@@ -130,6 +136,7 @@
 "unprotect" = "Schakel beveiliging uit";
 "noKey" = "Sleutel ontbreekt. Koppel los en configureer opnieuw.";
 "syncing" = "Bezig met synchroniseren…";
+"receivedViaSync" = "Ontvangen via synchronisatie";
 "synced" = "Laatst gesynchroniseerd om %@";
 
 "keychain" = "Geen toegang tot Sleutelhanger (%@).";

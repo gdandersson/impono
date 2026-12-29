@@ -26,9 +26,10 @@ enum AppLanguage {
 }
 
 enum Message: String, CaseIterable {
+    case syncLimit, syncLimitInfo, downloadInterval, uploads, instant, batchUploads
     case host, port, username, password, path, ftpWarning, readHostKey, verifyHostKey
     case hostChanged, invalidServer, serverError, serverInfo
-    case browseServer, useFolder, createDenied, noSubfolders
+    case browseServer, useFolder, createDenied, noSubfolders, receivedViaSync
     case historyDirectory, missingServerHistory, historyMarker, createHistoryError, writeHistoryError, renameHistoryError, archiveVerified, savedKeyHint
     case testConnection, testingConnection, connectionOK, connectionFailed
     case saveClipboard, mobileTip

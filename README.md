@@ -42,7 +42,7 @@ For new interface text, add a case to `Message` in `App/Localizations.swift`, ca
 
 - Retention defaults to 30 days. Changing it immediately prunes older clips. Capture checks the pasteboard change count about every 350 ms. Very fast copies can be missed. Source attribution uses an advertised source bundle ID or the frontmost app at sampling time.
 - The monitor rejects an entire copy if any item has a recognized sensitive or transient marker. It also excludes known password manager sources. Unmarked secrets can still be recorded. Pause before copying anything sensitive.
-- Supported representations include text, RTF, RTFD, HTML, URLs, image data, PDF, colors and file references. The stored payload limit is 48 MiB per copy. Files are references and may be inaccessible on other Macs. Unsupported app-specific formats may lose fidelity.
+- Supported representations include text, RTF, RTFD, HTML, URLs, image data, PDF, colors and files. Inline clipboard data has a 48 MiB capture limit. [Synced files](#files-and-size-limits) use separate encrypted chunks. Unsupported app-specific formats may lose fidelity.
 - Local records use AES-GCM with a random Keychain key. **Settings → Privacy → Lock clipboard history** is off by default. When enabled, opening history or settings requires [macOS device owner authentication](https://developer.apple.com/documentation/localauthentication/lapolicy/deviceownerauthentication). Mac login password and Touch ID are supported on compatible hardware. macOS may allow Apple Watch. The app stores no authentication password.
 - The lock protects the interface. Closing history or settings, one minute of inactivity, sleep or a session switch locks it. Capture and configured sync continue while locked. The current system clipboard remains available to other apps.
 - Link previews use Link Presentation and contact the website. They load on click unless automatic loading is enabled. No developer analytics or server is involved.
@@ -50,6 +50,20 @@ For new interface text, add a case to `Message` in `App/Localizations.swift`, ca
 ## Sync
 
 Sync starts off. In **Settings → Sync**, choose a shared folder or [connect directly to an FTP or SFTP server](#ftp-and-sftp). Only one destination is active at a time.
+
+### Sync timing
+
+Each device has its own schedule under **Settings → Sync**. **Download interval (seconds)** accepts a positive whole number and defaults to 30. **Uploads** defaults to **Instant**, which starts an upload when an eligible copy or deletion is saved. Choose **Every 30 seconds** to send queued changes together. A shorter download interval won't send a batch early.
+
+Use **Sync now** to send pending changes and check for incoming items immediately. You can also right-click the Mac menu bar icon or Windows tray icon to access it. On iOS, automatic sync runs while Impono is active. Delivery time also depends on the provider.
+
+### Files and size limits
+
+Update both devices and enable sync before copying regular files in Finder or Windows Explorer. On the other desktop, open Impono history, select the copy and press Enter in a destination folder. Impono restores the filenames and contents from the encrypted copy. Folders, symbolic links, Windows UNC paths and selections containing unsupported items stay local. Copy older path-only entries again from the original files to share them.
+
+Under **Settings → Sync**, set **Don’t sync anything bigger than** on each device. The default **0 MB** sets no sync limit. A positive value limits both uploads and imports. Each MB counts as 1,048,576 bytes. Impono adds up the file sizes in a selection and skips the whole selection if it exceeds the limit. Copy those files again after raising the limit. Changing the limit leaves existing synced copies in place.
+
+Pasting creates temporary, decrypted files on the destination device. Impono periodically removes temporary copies older than an hour. Files pasted into your own folder stay there.
 
 ### Recover an existing connection
 
@@ -88,7 +102,7 @@ Impono encrypts history files before upload. The server can observe filenames, s
 
 ### Retention and disconnection
 
-Each connected device shares all retained clips. Impono checks roughly every 30 seconds while running, or while active on iOS. File transport and delivery time depend on the provider. Keep a safe copy of the sync key. Disconnect stops future transfers and leaves encrypted files in place.
+Keep a safe copy of the sync key. Disconnect stops future transfers and leaves encrypted files in place.
 
 Deletion wins over stale replicas and the shortest connected retention period applies to shared records. Small authenticated deletion markers remain to prevent reimport. To remove the entire remote store, disconnect every device and remove the Impono History folder from the provider. Provider backups and trash may persist.
 

@@ -280,12 +280,13 @@ struct SyncSettings: View {
     }
 
     var body: some View {
+        Section { SyncPreferences() }
         if let folder = model.folder {
             Section(tr(.connected)) {
                 LabeledContent(folder.provider == "Other folder" ? tr(.other) : folder.provider, value: folder.name)
                 Text(model.syncStatus).font(.callout).foregroundStyle(.secondary)
                 HStack {
-                    Button(tr(.syncNow)) { model.sync() }
+                    Button(tr(.syncNow)) { model.syncNow() }
                     Button(tr(.disconnect)) { model.disconnect(); reveal = false }
                 }
             }

@@ -36,15 +36,13 @@ struct ImponoMobile: App {
             .task(id: phase) {
                 guard phase == .active else { return }
                 await model.refresh()
-                var ticks = 0
                 while !Task.isCancelled {
                     if model.protection && !model.locked && Date().timeIntervalSince(model.lastActivity) >= 60 {
                         model.secure()
                     }
                     await model.capture(automatic: true)
                     do { try await Task.sleep(for: .milliseconds(500)) } catch { return }
-                    ticks += 1
-                    if ticks % 60 == 0 { await model.refresh() }
+                    await model.pollSync()
                 }
             }
         }
@@ -107,7 +105,7 @@ struct MobileHistory: View {
                                         }
                                 }
                             }.padding(.horizontal).padding(.bottom)
-                        }.refreshable { await model.refresh() }
+                        }.refreshable { await model.syncNow() }
                         .onChange(of: selected) { _, value in if let value { reader.scrollTo(value) } }
                         .focusable().onKeyPress(keys: [.leftArrow, .rightArrow, .return, .tab]) { press in
                             guard !editing else { return .ignored }
@@ -196,6 +194,7 @@ struct MobileCard: View {
                 }
             }.font(.caption)
             if let image { Image(uiImage: image).resizable().scaledToFit().frame(maxHeight: 180) }
+            else if !row.files.isEmpty { FileCard(files: row.files) }
             else if !row.text.isEmpty {
                 Text(row.text).font(row.kind == .code ? .system(.callout, design: .monospaced) : .body).lineLimit(5)
             }

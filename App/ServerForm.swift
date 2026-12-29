@@ -1,5 +1,32 @@
 import SwiftUI
 
+struct SyncPreferences: View {
+    @AppStorage("syncLimitMB") private var limit = 0
+    @AppStorage("downloadIntervalSeconds") private var interval = SyncSchedule.defaultSeconds
+    @AppStorage("batchUploads") private var batch = false
+
+    var body: some View {
+        LabeledContent(tr(.downloadInterval)) {
+            TextField(tr(.downloadInterval), value: $interval, format: .number.grouping(.never))
+                .labelsHidden().multilineTextAlignment(.trailing).frame(width: 88)
+                .onChange(of: interval) { _, value in
+                    interval = value > 0 ? min(value, Int(Int32.max)) : SyncSchedule.defaultSeconds
+                }
+        }
+        Picker(tr(.uploads), selection: $batch) {
+            Text(tr(.instant)).tag(false)
+            Text(tr(.batchUploads)).tag(true)
+        }
+        LabeledContent(tr(.syncLimit)) {
+            TextField(tr(.syncLimit), value: $limit, format: .number.grouping(.never))
+                .labelsHidden().multilineTextAlignment(.trailing).frame(width: 88)
+                .onChange(of: limit) { _, value in limit = min(Int(Int32.max), max(0, value)) }
+            Text("MB")
+        }
+        Text(tr(.syncLimitInfo)).font(.footnote).foregroundStyle(.secondary)
+    }
+}
+
 struct SyncSetup {
     private(set) var loaded = false
     var joining = false

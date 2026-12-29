@@ -107,6 +107,12 @@
 "join" = "Připojit ke stávající";
 "reuseKey" = "Použít synchronizační klíč uložený v Klíčence";
 "enterKey" = "Klíč z druhého zařízení";
+"downloadInterval" = "Interval stahování (sekundy)";
+"uploads" = "Nahrávání";
+"instant" = "Ihned";
+"batchUploads" = "Každých 30 sekund";
+"syncLimit" = "Nesynchronizovat položky větší než";
+"syncLimitInfo" = "0 MB znamená bez omezení. Synchronizuje se i obsah souborů. Soubory zkopírované společně se počítají jako jedna položka.";
 "syncInfo" = "Celá historie včetně obrázků a názvů aplikací se sdílí v šifrovaných souborech. Mazání i nejkratší doba uchování platí pro všechna připojená zařízení.";
 "choose" = "Vybrat složku a zapnout synchronizaci…";
 "enableSync" = "Zapnout synchronizaci";
@@ -130,6 +136,7 @@
 "unprotect" = "Vypnout ochranu historie";
 "noKey" = "Chybí klíč. Odpojte a nastavte znovu.";
 "syncing" = "Synchronizace…";
+"receivedViaSync" = "Přijato synchronizací";
 "synced" = "Poslední synchronizace %@";
 
 "keychain" = "Přístup ke Klíčence selhal (%@).";

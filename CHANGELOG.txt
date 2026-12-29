@@ -1,4 +1,11 @@
 Unreleased
+- Copy regular files in Finder or Windows Explorer and paste them on another desktop. Impono encrypts the file contents in chunks. Update both devices before copying files.
+- Set a size limit per device in Sync settings. The default of 0 MB allows unlimited transfers. File cards show filenames and sizes in MB on Mac, Windows and iOS. Older path-only entries show filenames.
+- Uploads start immediately by default, with an option to batch them every 30 seconds. Set the download interval separately on each device. It defaults to 30 seconds. These settings are available in all 19 languages.
+- Choose Sync now in the Mac menu bar or Windows tray menu to send and receive changes immediately.
+- The menu bar and tray icons spin during transfers, continue across queued uploads and stop as soon as sync finishes. Idle checks leave the icon alone. Windows restores the tray icon after Explorer restarts.
+- Mac and Windows show a share icon on clips received from other devices. New local Windows clips show the source app icon when available.
+- Windows now uses the Mac app artwork, highlights the selected card with a mint outline and checkmark, and closes history with Escape even when search has focus. Settings has a window border, five tabs and a labelled sync key field.
 
 v1.05 (build 8) — 2026-12-22
 - Preserve SFTP status codes when a directory listing fails after opening. Added a NAS test covering a missing history, a read-only root and recovery in a writable home share with the original key.

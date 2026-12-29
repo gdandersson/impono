@@ -107,6 +107,12 @@
 "join" = "Join existing";
 "reuseKey" = "Use saved sync key from Keychain";
 "enterKey" = "Sync key from the other device";
+"downloadInterval" = "Download interval (seconds)";
+"uploads" = "Uploads";
+"instant" = "Instant";
+"batchUploads" = "Every 30 seconds";
+"syncLimit" = "Don’t sync anything bigger than";
+"syncLimitInfo" = "0 MB means unlimited. File contents are included. Files copied together count as one item.";
 "syncInfo" = "Sync shares all saved history, including images and app names, as encrypted files. Deletions and the shortest retention period apply to all connected devices.";
 "choose" = "Choose folder and enable sync…";
 "enableSync" = "Enable sync";
@@ -130,6 +136,7 @@
 "unprotect" = "Turn off history protection";
 "noKey" = "Key missing. Disconnect and set up again.";
 "syncing" = "Syncing…";
+"receivedViaSync" = "Received via sync";
 "synced" = "Last synced %@";
 
 "keychain" = "Keychain access failed (%@).";

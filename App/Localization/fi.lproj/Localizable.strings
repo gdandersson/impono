@@ -107,6 +107,12 @@
 "join" = "Liity olemassa olevaan";
 "reuseKey" = "Käytä Avainnippuun tallennettua synkronointiavainta";
 "enterKey" = "Toisen laitteen synkronointiavain";
+"downloadInterval" = "Latausväli (sekunteina)";
+"uploads" = "Lähetys";
+"instant" = "Heti";
+"batchUploads" = "30 sekunnin välein";
+"syncLimit" = "Älä synkronoi kohteita, joiden koko ylittää";
+"syncLimitInfo" = "0 Mt tarkoittaa rajatonta kokoa. Tiedostojen sisältö sisältyy kokoon. Yhdessä kopioidut tiedostot lasketaan yhdeksi kohteeksi.";
 "syncInfo" = "Koko historia kuvineen ja appien nimineen jaetaan salattuina tiedostoina. Poistot ja lyhin säilytysaika koskevat kaikkia yhdistettyjä laitteita.";
 "choose" = "Valitse kansio ja ota synkronointi käyttöön…";
 "enableSync" = "Ota synkronointi käyttöön";
@@ -130,6 +136,7 @@
 "unprotect" = "Poista historian suojaus";
 "noKey" = "Avain puuttuu. Katkaise yhteys ja määritä uudelleen.";
 "syncing" = "Synkronoidaan…";
+"receivedViaSync" = "Vastaanotettu synkronoinnin kautta";
 "synced" = "Synkronoitu viimeksi %@";
 
 "keychain" = "Avainnipun käyttö epäonnistui (%@).";

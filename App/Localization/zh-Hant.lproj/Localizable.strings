@@ -107,6 +107,12 @@
 "join" = "加入現有歷史記錄";
 "reuseKey" = "使用鑰匙圈中儲存的同步密鑰";
 "enterKey" = "另一部裝置的同步密鑰";
+"downloadInterval" = "下載間隔（秒）";
+"uploads" = "上傳";
+"instant" = "立即";
+"batchUploads" = "每 30 秒";
+"syncLimit" = "不同步超過以下大小的項目";
+"syncLimitInfo" = "0 MB 表示無限制。包含檔案內容。一起拷貝的檔案視為一個項目。";
 "syncInfo" = "同步會以加密檔案分享所有歷史記錄，包含影像和 App 名稱。刪除操作和最短保留期限適用於所有已連接的裝置。";
 "choose" = "選擇檔案夾並啟用同步…";
 "enableSync" = "啟用同步";
@@ -130,6 +136,7 @@
 "unprotect" = "關閉歷史記錄保護";
 "noKey" = "缺少密鑰。請中斷連線並重新設定。";
 "syncing" = "正在同步…";
+"receivedViaSync" = "透過同步接收";
 "synced" = "上次同步時間 %@";
 
 "keychain" = "無法取用鑰匙圈（%@）。";

@@ -7,6 +7,7 @@ using System.Runtime.InteropServices;
 using System.Text;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media.Imaging;
 
 namespace Impono;
@@ -30,6 +31,7 @@ readonly record struct Shortcut(Key Key, ModifierKeys Modifiers)
 
 static class Desktop
 {
+    [DllImport("user32.dll",CharSet = CharSet.Unicode)] public static extern int RegisterWindowMessage(string name);
     [DllImport("user32.dll")] public static extern bool AddClipboardFormatListener(nint hwnd);
     [DllImport("user32.dll")] public static extern bool RemoveClipboardFormatListener(nint hwnd);
     [DllImport("user32.dll")] public static extern uint GetClipboardSequenceNumber();
@@ -57,14 +59,16 @@ static class Desktop
         return SendInput(4, [new(0x11),new(0x56),new(0x56,true),new(0x11,true)], Marshal.SizeOf<Input>()) == 4;
     }
 
-    public static Clip? Capture()
+    public static Clip? Capture(out string[] selectedFiles)
     {
+        selectedFiles = [];
         var before = GetClipboardSequenceNumber();
         var owner = GetClipboardOwner();
         GetWindowThreadProcessId(owner != 0 ? owner : GetForegroundWindow(), out var pid);
         if (pid == Environment.ProcessId) return null;
         var source = "Windows";
-        try { using var p = Process.GetProcessById((int)pid); source = p.ProcessName; } catch (ArgumentException) {}
+        try { using var p = Process.GetProcessById((int)pid); source = p.ProcessName; }
+        catch (Exception e) when (e is ArgumentException or InvalidOperationException or System.ComponentModel.Win32Exception) {}
         var data = Clipboard.GetDataObject();
         if (data == null || Clip.Private(data.GetFormats(false), source)) return null;
         string Read(string format) => data.GetData(format) as string ?? "";
@@ -76,6 +80,13 @@ static class Desktop
             kind = "file";
             text = string.Join("\n",paths);
             foreach (var path in paths) items.Add(new() { ["public.file-url"] = Encoding.UTF8.GetBytes(new Uri(path).AbsoluteUri) });
+            if (owner != 0 && source.Equals("explorer",StringComparison.OrdinalIgnoreCase))
+            {
+                using var ownerProcess = Process.GetProcessById((int)pid);
+                var explorer = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows),"explorer.exe");
+                if (string.Equals(ownerProcess.MainModule?.FileName,explorer,StringComparison.OrdinalIgnoreCase))
+                    selectedFiles = paths;
+            }
         }
         else
         {
@@ -101,7 +112,78 @@ static class Desktop
         }
         if (items.Count == 0 || items.Sum(i => i.Values.Sum(b => b.LongLength)) > 48*1024*1024
             || before != GetClipboardSequenceNumber()) return null;
-        return new(Guid.NewGuid(), DateTime.UtcNow, source, kind, text, items.ToArray());
+        return new Clip(Guid.NewGuid(), DateTime.UtcNow, source, kind, text, items.ToArray()) {
+            SourceIcon = CaptureIcon(pid)
+        };
+    }
+
+    // Resolve only the clipboard owner's executable. Never use a path supplied
+    // by clipboard data or a synced record to load an icon.
+    static readonly Dictionary<string,byte[]> icons = new(StringComparer.OrdinalIgnoreCase);
+    static byte[]? CaptureIcon(uint pid)
+    {
+        try
+        {
+            using var process = Process.GetProcessById((int)pid);
+            var path = process.MainModule?.FileName;
+            if (string.IsNullOrEmpty(path) || !Path.IsPathFullyQualified(path) || path.StartsWith(@"\\")) return null;
+            if (icons.TryGetValue(path, out var cached)) return cached;
+            using var icon = System.Drawing.Icon.ExtractAssociatedIcon(path);
+            if (icon == null) return null;
+            var image = Imaging.CreateBitmapSourceFromHIcon(icon.Handle, Int32Rect.Empty,
+                BitmapSizeOptions.FromWidthAndHeight(32,32));
+            using var stream = new MemoryStream();
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(image));
+            encoder.Save(stream);
+            if (icons.Count >= 128) icons.Clear();
+            return icons[path] = stream.ToArray();
+        }
+        catch (Exception) { return null; } // Elevated and exited apps can be inaccessible.
+    }
+
+    // Older Windows records only saved ProcessName. Try a running app with
+    // that exact name, never a path from the archive. Cache misses briefly.
+    static readonly Dictionary<string,(long Checked, byte[]? Png)> legacy = new(StringComparer.OrdinalIgnoreCase);
+    static byte[]? RunningIcon(string name)
+    {
+        if (string.IsNullOrWhiteSpace(name) || name.Length > 255 || name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+            return null;
+        var now = Environment.TickCount64;
+        if (legacy.TryGetValue(name,out var hit) && now - hit.Checked < 60000) return hit.Png;
+        byte[]? png = null;
+        try
+        {
+            var matches = Process.GetProcessesByName(name);
+            try
+            {
+                foreach (var process in matches)
+                {
+                    if (!string.Equals(process.ProcessName,name,StringComparison.OrdinalIgnoreCase)) continue;
+                    png = CaptureIcon((uint)process.Id);
+                    if (png != null) break;
+                }
+            }
+            finally { foreach (var process in matches) process.Dispose(); }
+        }
+        catch (Exception) { }
+        if (legacy.Count >= 128) legacy.Clear();
+        legacy[name] = (now,png);
+        return png;
+    }
+
+    public static BitmapSource? AppIcon(Clip clip)
+    {
+        var png = clip.SourceIcon ?? RunningIcon(clip.Source);
+        if (png == null || png.Length > 16384) return null;
+        try
+        {
+            using var stream = new MemoryStream(png);
+            var image = BitmapFrame.Create(stream, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            image.Freeze();
+            return image;
+        }
+        catch (Exception) { return null; }
     }
 
     public static BitmapSource? Image(Clip item, int width = 0)

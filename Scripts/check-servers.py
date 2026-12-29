@@ -97,7 +97,8 @@ async def check(root):
             assert not (root / service / "Not present").exists()
             folder = root / service / "Test folder" / "Impono History"
             assert len(list(folder.glob("*.clip"))) == 1
-            assert len(list(folder.glob("*.removed"))) == 2
+            assert len(list(folder.glob("*.removed"))) == 4
+            assert not list(folder.glob("*.filepart"))
             assert not list(folder.glob("*.tmp"))
             assert all(b"Windows" not in p.read_bytes() for p in folder.iterdir())
         print("FTP and SFTP round trips passed.")

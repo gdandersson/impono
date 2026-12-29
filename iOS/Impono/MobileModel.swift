@@ -26,6 +26,9 @@ final class MobileModel: ObservableObject {
     private var count: Int
     private let store: Archive?
     private var started = false
+    private var schedule = SyncSchedule()
+    private var lastMaintenance = ProcessInfo.processInfo.systemUptime
+    private var queued: SyncDirection = []
     private var session = UUID()
     var lastActivity = Date()
 
@@ -69,9 +72,32 @@ final class MobileModel: ObservableObject {
     }
 
     func refresh() async {
+        guard !locked else { return }
+        await refresh(started ? schedule.poll() : schedule.start())
+    }
+
+    func syncNow() async { await refresh(schedule.manual()) }
+
+    func pollSync() async {
         guard !locked, !busy else { return }
+        let due = schedule.poll()
+        if !due.isEmpty || ProcessInfo.processInfo.systemUptime - lastMaintenance >= 30 { await refresh(due) }
+    }
+
+    private func refresh(_ direction: SyncDirection) async {
+        guard !locked else { return }
+        queued.formUnion(direction)
+        guard !busy else { return }
         busy = true
         defer { busy = false }
+        repeat {
+            let next = queued
+            queued = []
+            await syncOnce(next)
+        } while !queued.isEmpty && !locked && folder != nil && !Task.isCancelled
+    }
+
+    private func syncOnce(_ direction: SyncDirection) async {
         do {
             if !started {
                 if let store {
@@ -81,14 +107,22 @@ final class MobileModel: ObservableObject {
                 }
                 started = true
             } else {
+                await vault.cleanPasteCache()
+                let count = rows.count
                 apply(try await vault.prune(days))
+                if rows.count < count && !direction.contains(.upload) { requestUpload() }
             }
-            guard let folder else { return }
+            lastMaintenance = ProcessInfo.processInfo.systemUptime
+            guard let folder, !direction.isEmpty else { return }
             guard let key = try syncStore.savedKey() else { throw StorageError.missingKey }
             status = tr(.syncing)
-            apply(try await folder.synchronize(vault: vault, key: key, days: days))
+            let snapshot = try await folder.synchronize(vault: vault, key: key, days: days,
+                                                       limitMB: UserDefaults.standard.integer(forKey: "syncLimitMB"), direction: direction)
+            apply(snapshot)
+            if snapshot.pendingRemovals { schedule.retryUpload() }
             status = tr(.synced, Date().formatted(date: .omitted, time: .standard))
         } catch {
+            if direction.contains(.upload) { schedule.retryUpload() }
             if started { status = error.localizedDescription }
             else { issue = error.localizedDescription }
         }
@@ -106,7 +140,7 @@ final class MobileModel: ObservableObject {
             }
         } catch { issue = error.localizedDescription }
         busy = false
-        if folder != nil { await refresh() }
+        if folder != nil { await refresh(schedule.start()) }
     }
 
     func connect(_ server: ServerProfile, key: Data, joining: Bool) async throws {
@@ -116,7 +150,7 @@ final class MobileModel: ObservableObject {
             defer { busy = false }
             folder = try await syncStore.connect(server: server, key: key, joining: joining, allowed: { !locked })
         }
-        await refresh()
+        await refresh(schedule.start())
     }
 
     func disconnect() {
@@ -128,19 +162,23 @@ final class MobileModel: ObservableObject {
             do { try Keys.forget(credential) } catch { issue = error.localizedDescription }
         }
         folder = nil
+        queued = []
         status = ""
     }
 
     func remove(_ ids: Set<UUID>) async {
         guard !locked else { return }
-        do { apply(try await vault.delete(ids)) }
+        do {
+            apply(try await vault.delete(ids))
+            requestUpload()
+        }
         catch { issue = error.localizedDescription }
     }
 
     func copy(_ id: UUID, plain: Bool) async -> Bool {
         guard !locked else { return false }
         do {
-            let clip = try await vault.fetch(id)
+            let clip = try await vault.forPaste(id)
             guard !locked, UIApplication.shared.applicationState == .active else { return false }
             let items = clip.representations(plain: plain).map { $0 as [String: Any] }
             board.setItems(items, options: [:])
@@ -203,7 +241,18 @@ final class MobileModel: ObservableObject {
            let key = try? syncStore.savedKey(), text == key.base64EncodedString() { return }
         let clip = Clip(source: UIDevice.current.model, kind: file ? .file : image ? .image : Kind.classify(text),
                         text: text, items: records)
-        do { apply(try await vault.insert(clip)) }
+        do {
+            let result = try await vault.capture(clip, files: [], limitMB: UserDefaults.standard.integer(forKey: "syncLimitMB"),
+                                                 syncFiles: folder != nil)
+            apply(result.snapshot)
+            if result.syncable { requestUpload() }
+        }
         catch { issue = error.localizedDescription }
+    }
+
+    private func requestUpload() {
+        guard folder != nil, !locked else { return }
+        let direction = schedule.changed()
+        if !direction.isEmpty { Task { await refresh(direction) } }
     }
 }

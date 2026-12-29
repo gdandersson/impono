@@ -1,4 +1,7 @@
 import Foundation
+#if SWIFT_PACKAGE
+import ImponoCore
+#endif
 
 enum ServerError: LocalizedError {
     case connection, changed, invalid
@@ -100,7 +103,9 @@ struct ServerProfile: Codable, Sendable {
 
     // Only ciphertext enters the temporary directory. Reuse Vault's deletion and
     // retention rules while avoiding a full download on every polling interval.
-    func sync(vault: Vault, key: Data, days: Int) async throws -> Vault.Snapshot {
+    func sync(vault: Vault, key: Data, days: Int, limitMB: Int = 0,
+              direction: SyncDirection = .both,
+              onTransfer: @Sendable @escaping () -> Void = {}) async throws -> Vault.Snapshot {
         let files = try connect(.existingHistory)
         let root = try Self.temporaryDirectory()
         defer { try? FileManager.default.removeItem(at: root) }
@@ -123,22 +128,49 @@ struct ServerProfile: Codable, Sendable {
             try files.read(url.lastPathComponent, limit: 28).write(to: url)
             _ = try staged.open(url)
         }
-        for id in live.subtracting(local.active).subtracting(local.deleted).subtracting(removed) {
+        let downloads = direction.contains(.download) ?
+            live.subtracting(local.active).subtracting(local.deleted).subtracting(removed) : []
+        if !downloads.isEmpty { onTransfer() }
+        for id in downloads {
             try Task.checkCancellation()
             let url = staged.url(id)
             try files.read(url.lastPathComponent, limit: 160 * 1024 * 1024).write(to: url)
+            let clip = try staged.load(id)
+            guard clip.date >= History.cutoff(days: days), try FileTransfer.allowed(clip, limitMB: limitMB) else { continue }
+            for (index, entry) in try FileTransfer.parse(clip).enumerated() {
+                try entry.parts(id: id, index: index) { name, count in
+                    try files.read(name, limit: count + 28).write(to: root.appendingPathComponent(name))
+                }
+            }
         }
-        let snapshot = try await vault.merge(staged, days: days, listedIDs: live)
+        let snapshot = try await vault.merge(staged, days: days, listedIDs: live, limitMB: limitMB, direction: direction) {
+            if downloads.isEmpty { onTransfer() }
+        }
+        guard direction.contains(.upload) else { return snapshot }
         // Publish the authenticated tombstone before removing the encrypted clip.
         for id in try staged.ids(deleted: true) {
             try Task.checkCancellation()
             let url = staged.url(id, deleted: true)
             if !removed.contains(id) { try files.publish(url.lastPathComponent, data: Data(contentsOf: url)) }
+            for name in names where FileTransfer.isPart(name, of: id) { try files.delete(name) }
             if live.contains(id) { try files.delete(staged.url(id).lastPathComponent) }
         }
         for id in try staged.ids().subtracting(live).subtracting(removed) {
             try Task.checkCancellation()
             let url = staged.url(id)
+            for (index, entry) in try FileTransfer.parse(staged.load(id)).enumerated() {
+                try entry.parts(id: id, index: index) { name, count in
+                    let part = root.appendingPathComponent(name)
+                    if names.contains(name) {
+                        // A previous upload may have stopped before publishing its manifest.
+                        let prior = try files.read(name, limit: count + 28)
+                        try prior.write(to: part)
+                        _ = try staged.readPart(name, count: count)
+                    } else {
+                        try files.publish(name, data: Data(contentsOf: part))
+                    }
+                }
+            }
             try files.publish(url.lastPathComponent, data: Data(contentsOf: url))
         }
         return snapshot
@@ -146,11 +178,15 @@ struct ServerProfile: Codable, Sendable {
 }
 
 extension Folder {
-    func synchronize(vault: Vault, key: Data, days: Int) async throws -> Vault.Snapshot {
-        guard let credential else { return try await vault.sync(self, key: key, days: days) }
+    func synchronize(vault: Vault, key: Data, days: Int, limitMB: Int = 0,
+                     direction: SyncDirection = .both,
+                     onTransfer: @Sendable @escaping () -> Void = {}) async throws -> Vault.Snapshot {
+        guard let credential else {
+            return try await vault.sync(self, key: key, days: days, limitMB: limitMB, direction: direction, onTransfer: onTransfer)
+        }
         guard let data = try Keys.value(credential) else { throw StorageError.missingKey }
         let server = try JSONDecoder().decode(ServerProfile.self, from: data)
-        return try await server.sync(vault: vault, key: key, days: days)
+        return try await server.sync(vault: vault, key: key, days: days, limitMB: limitMB, direction: direction, onTransfer: onTransfer)
     }
 }
 

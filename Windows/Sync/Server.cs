@@ -43,11 +43,12 @@ public sealed record ServerProfile(string Service, string Host, int Port, string
         _ = new Archive(session,key,!joining);
     }
 
-    public List<Clip> Sync(Archive local, byte[] key, int days)
+    public List<Clip> Sync(Archive local, byte[] key, int days, int limitMB = 0, Action? onTransfer = null,
+                           SyncDirection direction = SyncDirection.Both)
     {
         if (!Valid || key.Length != 32) throw new ArgumentException();
         using var session = new ServerFiles(this,ServerDirectory.ExistingHistory);
-        return local.Merge(new Archive(session,key,false),days);
+        return local.Merge(new Archive(session,key,false),days,limitMB,onTransfer,direction);
     }
 }
 
@@ -126,7 +127,8 @@ internal sealed class ServerFiles : IDisposable
 
     public byte[] Read(string name)
     {
-        using var output = new Download(name.EndsWith(".clip",StringComparison.Ordinal) ? 160*1024*1024 : 28);
+        using var output = new Download(name.EndsWith(".clip",StringComparison.Ordinal) ? 160*1024*1024 :
+            name.EndsWith(".filepart",StringComparison.Ordinal) ? Archive.ChunkSize + 28 : 28);
         if (sftp != null) sftp.DownloadFile(name,output);
         else if (!ftp!.DownloadStream(output,name)) throw new IOException();
         if (output.Length < 28) throw new InvalidDataException();

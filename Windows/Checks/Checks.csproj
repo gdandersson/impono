@@ -6,4 +6,5 @@
     <Nullable>enable</Nullable>
   </PropertyGroup>
   <ItemGroup><ProjectReference Include="../Sync/Sync.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="../Client/TrayIcon.cs" Link="TrayIcon.cs" /></ItemGroup>
 </Project>

@@ -25,7 +25,11 @@ enum Clipboard {
         var size = 0
         for item in items {
             var record: [String: Data] = [:]
-            for type in supported where item.types.contains(type) {
+            // Finder can also offer an expensive image representation. A file
+            // selection needs its URLs only, regardless of the file size.
+            let formats: [NSPasteboard.PasteboardType] = item.types.contains(.fileURL) && app?.bundleIdentifier == "com.apple.finder"
+                ? [.fileURL] : supported
+            for type in formats where item.types.contains(type) {
                 if imageTypes.contains(type), imageTypes.contains(where: { record[$0.rawValue] != nil }) { continue }
                 guard let data = item.data(forType: type) else { continue }
                 size += data.count
@@ -62,6 +66,17 @@ enum Clipboard {
     }
 
     static func write(_ clip: Clip, plain: Bool, to board: NSPasteboard) -> Bool {
+        if clip.kind == .file, !clip.items.isEmpty {
+            let urls = clip.items.compactMap { record -> NSURL? in
+                guard let bytes = record[NSPasteboard.PasteboardType.fileURL.rawValue],
+                      let url = URL(dataRepresentation: bytes, relativeTo: nil), url.isFileURL else { return nil }
+                return url as NSURL
+            }
+            if urls.count == clip.items.count {
+                board.clearContents()
+                return board.writeObjects(urls)
+            }
+        }
         let items = clip.representations(plain: plain).map { record in
             let item = NSPasteboardItem()
             for (type, data) in record { item.setData(data, forType: .init(type)) }

@@ -69,11 +69,12 @@ struct MobilePreferences: View {
 
     var sync: some View {
         Section(tr(.sync)) {
+            SyncPreferences()
             Text(tr(.syncInfo)).font(.footnote)
             if let folder = model.folder {
                 Label(folder.provider + " · " + folder.name, systemImage: "folder")
                 Text(model.status).font(.footnote)
-                Button(tr(.syncNow)) { Task { await model.refresh() } }
+                Button(tr(.syncNow)) { Task { await model.syncNow() } }
                 DisclosureGroup(tr(.showKey), isExpanded: $reveal) {
                     if reveal, let secret = try? model.syncStore.savedKey() {
                         Text(secret.base64EncodedString()).font(.system(.caption, design: .monospaced))

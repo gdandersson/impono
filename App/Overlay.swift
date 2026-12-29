@@ -43,10 +43,29 @@ struct Brand: View {
         recording ? "clipboard.fill" : "clipboard"
     }
 
-    static func menuIcon(recording: Bool, title: String) -> NSImage? {
-        let image = NSImage(systemSymbolName: symbol(recording: recording), accessibilityDescription: title)?
-            .withSymbolConfiguration(.preferringMonochrome())
-        image?.isTemplate = true
+    static func menuIcon(recording: Bool, title: String, frame: Int? = nil) -> NSImage? {
+        guard let base = NSImage(systemSymbolName: symbol(recording: recording), accessibilityDescription: title)?
+            .withSymbolConfiguration(.preferringMonochrome()) else { return nil }
+        base.isTemplate = true
+        // Keep the menu slot fixed and leave room for a full-size rotating ring.
+        let image = NSImage(size: NSSize(width: 19, height: 19), flipped: false) { rect in
+            let scale = min(1, (frame == nil ? 18 : 10) / max(base.size.width, base.size.height))
+            let size = CGSize(width: base.size.width * scale, height: base.size.height * scale)
+            base.draw(in: CGRect(x: rect.midX - size.width / 2, y: rect.midY - size.height / 2,
+                                 width: size.width, height: size.height))
+            guard let frame else { return true }
+            guard let context = NSGraphicsContext.current?.cgContext else { return false }
+            let center = CGPoint(x: rect.midX, y: rect.midY)
+            let angle = -CGFloat(frame % 12) * .pi / 6
+            context.setStrokeColor(NSColor.black.cgColor)
+            context.setLineWidth(2.4)
+            context.setLineCap(.round)
+            context.addArc(center: center, radius: 8, startAngle: angle, endAngle: angle + .pi * 1.32, clockwise: false)
+            context.strokePath()
+            return true
+        }
+        image.isTemplate = true
+        image.accessibilityDescription = title
         return image
     }
 
@@ -312,7 +331,22 @@ struct Card: View {
             }.font(.system(size: 12)).foregroundStyle(swatch == nil ? row.kind.tint : ink)
             preview.frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading).clipped()
             HStack(spacing: 6) {
-                if let id = row.bundleID, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
+                if row.receivedViaSync {
+                    Path { path in
+                        // Keep the three nodes hollow, even over color swatches.
+                        for center in [CGPoint(x: 3.25, y: 8), CGPoint(x: 12.75, y: 3), CGPoint(x: 12.75, y: 13)] {
+                            path.addEllipse(in: CGRect(x: center.x - 2.25, y: center.y - 2.25, width: 4.5, height: 4.5))
+                        }
+                        path.move(to: CGPoint(x: 5.25, y: 6.95))
+                        path.addLine(to: CGPoint(x: 10.75, y: 4.05))
+                        path.move(to: CGPoint(x: 5.25, y: 9.05))
+                        path.addLine(to: CGPoint(x: 10.75, y: 11.95))
+                    }
+                    .stroke(lineWidth: 1.25)
+                    .frame(width: 16, height: 16)
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel(tr(.receivedViaSync)).help(tr(.receivedViaSync))
+                } else if let id = row.bundleID, let url = NSWorkspace.shared.urlForApplication(withBundleIdentifier: id) {
                     Image(nsImage: NSWorkspace.shared.icon(forFile: url.path)).resizable().frame(width: 16, height: 16)
                 }
                 Text(row.source).lineLimit(1)
@@ -361,6 +395,8 @@ struct Card: View {
             if let url = URL(string: row.text.trimmingCharacters(in: .whitespacesAndNewlines)) {
                 WebPreview(url: url, enabled: model.previews)
             }
+        case .file where !row.files.isEmpty:
+            FileCard(files: row.files)
         case .text, .file:
             Text(row.text.isEmpty ? tr(.document) : String(row.text.prefix(600)))
                 .font(.system(size: row.text.count < 50 ? 19 : 14, weight: .medium)).lineSpacing(3).lineLimit(6)

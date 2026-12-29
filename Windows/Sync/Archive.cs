@@ -8,6 +8,10 @@ namespace Impono;
 public record Clip(Guid Id, DateTime Date, string Source, string Kind, string Text, Dictionary<string, byte[]>[] Items, string? BundleID = null)
 {
     public const string Plain = "public.utf8-plain-text";
+    // Only the encrypted local record carries the icon and the receive marker.
+    public byte[]? SourceIcon { get; init; }
+    public bool ReceivedViaSync { get; init; }
+    public FilePreview[] Files { get; init; } = [];
     public static readonly string[] Images = ["public.png", "public.jpeg", "public.tiff", "com.compuserve.gif"];
     public static bool Private(IEnumerable<string> formats, string source) =>
         Regex.IsMatch(source, "^(1password|bitwarden|keepass|dashlane|lastpass|protonpass)", RegexOptions.IgnoreCase) ||
@@ -38,6 +42,8 @@ public record Clip(Guid Id, DateTime Date, string Source, string Kind, string Te
             ["text"] = new NSString(Text), ["items"] = items
         };
         if (BundleID != null) record["bundleID"] = new NSString(BundleID);
+        if (ReceivedViaSync) record["receivedViaSync"] = new NSNumber(true);
+        if (SourceIcon != null) record["sourceIcon"] = new NSData(SourceIcon);
         return BinaryPropertyListWriter.WriteToArray(record);
     }
 
@@ -55,12 +61,15 @@ public record Clip(Guid Id, DateTime Date, string Source, string Kind, string Te
         }
         var date = DateTime.SpecifyKind(((NSDate)record["date"]).Date, DateTimeKind.Utc);
         return new(Guid.Parse(Field("id")), date, Field("source"), Field("kind"), Field("text"), result,
-            record.Keys.Contains("bundleID") ? Field("bundleID") : null);
+            record.Keys.Contains("bundleID") ? Field("bundleID") : null) {
+            ReceivedViaSync = record.Keys.Contains("receivedViaSync"),
+            SourceIcon = record.Keys.Contains("sourceIcon") ? ((NSData)record["sourceIcon"]).Bytes : null
+        };
     }
 }
 
 // Use the same authenticated filenames, binary plists and combined AES-GCM layout as Vault.swift.
-public sealed class Archive
+public sealed partial class Archive
 {
     readonly string root;
     readonly byte[] key;
@@ -150,12 +159,18 @@ public sealed class Archive
         var marker = Name(id, true);
         if (!(names?.Contains(marker) ?? File.Exists(Path.Combine(root,marker)))) Seal(marker, []);
         else Open(marker);
+        RemoveParts(id);
         if (server == null) File.Delete(Path.Combine(root,Name(id)));
         else if (names!.Remove(Name(id))) server.Delete(Name(id));
     }
 
-    public List<Clip> Merge(Archive? remote, int days)
+    public bool PendingRemovals { get; private set; }
+
+    public List<Clip> Merge(Archive? remote, int days, int limitMB = 0, Action? onTransfer = null,
+                            SyncDirection direction = SyncDirection.Both)
     {
+        bool upload = direction.HasFlag(SyncDirection.Upload), download = direction.HasFlag(SyncDirection.Download);
+        PendingRemovals = false;
         var here = Ids();
         var there = remote?.Ids() ?? [];
         var deleted = Ids(true);
@@ -164,24 +179,38 @@ public sealed class Archive
         var result = new List<Clip>();
         foreach (var id in here.Union(there))
         {
-            if (deleted.Contains(id) || otherDeleted.Contains(id))
+            if (deleted.Contains(id) || (download && otherDeleted.Contains(id)))
             {
                 if (otherDeleted.Contains(id)) remote!.Open(Name(id,true));
                 if (deleted.Contains(id)) Open(Name(id,true));
                 Remove(id);
-                remote?.Remove(id);
+                if (upload) remote?.Remove(id);
+                else if (there.Contains(id)) PendingRemovals = true;
                 continue;
             }
+            if (!download && !here.Contains(id)) continue;
+            if (!here.Contains(id)) { onTransfer?.Invoke(); onTransfer = null; }
             var item = here.Contains(id) ? Load(id) : remote!.Load(id);
             if (item.Date < cutoff)
             {
                 Remove(id);
-                remote?.Remove(id);
+                if (upload) remote?.Remove(id);
+                else PendingRemovals = true;
                 continue;
             }
-            if (!here.Contains(id)) Put(item);
-            if (!there.Contains(id)) remote?.Put(item);
-            result.Add(item with { Items = [] });
+            if (!here.Contains(id))
+            {
+                if (!Allowed(item,limitMB)) continue;
+                item = item with { ReceivedViaSync = true, SourceIcon = null };
+                Transfer(item,remote!);
+            }
+            if (upload && remote != null && !there.Contains(id) && !otherDeleted.Contains(id) && Allowed(item,limitMB))
+            {
+                onTransfer?.Invoke();
+                onTransfer = null;
+                remote.Transfer(item with { ReceivedViaSync = false, SourceIcon = null },this);
+            }
+            result.Add(Summary(item));
         }
         return result.OrderByDescending(c => c.Date).ToList();
     }

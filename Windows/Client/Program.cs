@@ -17,7 +17,10 @@ namespace Impono;
 
 public sealed partial class Shelf : Window
 {
-    readonly Forms.NotifyIcon tray = new();
+    readonly TrayIcon tray;
+    readonly int taskbarCreated = Desktop.RegisterWindowMessage("TaskbarCreated");
+    Forms.ContextMenuStrip? trayMenu;
+    readonly TraySpinner spinner;
     readonly Preferences prefs = Preferences.Load();
     readonly Archive local = Preferences.OpenLocal();
     readonly SemaphoreSlim storage = new(1,1);
@@ -26,6 +29,10 @@ public sealed partial class Shelf : Window
     uint ignoreSequence;
     int registration;
     bool preferences, authenticating, syncing, exiting, choosing;
+    readonly SyncSchedule schedule = new();
+    SyncDirection queued;
+    int pendingWrites;
+    bool SyncConfigured => (prefs.Folder != null || prefs.Server != null) && prefs.SyncKey != null;
     List<Clip> clips = [];
     string syncState = "";
     DateTime activity = DateTime.UtcNow;
@@ -49,15 +56,19 @@ public sealed partial class Shelf : Window
     {
         Set(prefs.Language);
         Title = "Impono";
+        UseLayoutRounding = true;
         WindowStyle = WindowStyle.None;
         ResizeMode = ResizeMode.NoResize;
         ShowInTaskbar = false;
         Topmost = true;
         handle = new WindowInteropHelper(this).EnsureHandle();
+        tray = new TrayIcon(handle);
+        var original = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!)
+            ?? (System.Drawing.Icon)System.Drawing.SystemIcons.Application.Clone();
+        spinner = new TraySpinner(tray,original);
         HwndSource.FromHwnd(handle)!.AddHook(Hook);
-        tray.Icon = System.Drawing.Icon.ExtractAssociatedIcon(Environment.ProcessPath!);
-        tray.MouseClick += (_,e) => { if (e.Button == Forms.MouseButtons.Left) Toggle(); };
-        tray.Visible = true;
+        Icon = Imaging.CreateBitmapSourceFromHIcon(original.Handle,Int32Rect.Empty,
+            System.Windows.Media.Imaging.BitmapSizeOptions.FromEmptyOptions());
         MenuItems();
         if (!Register(prefs.History)) Notify(T("busy"));
         if (!Desktop.AddClipboardFormatListener(handle)) Notify(T("clipboardDenied"));
@@ -71,15 +82,18 @@ public sealed partial class Shelf : Window
         Microsoft.Win32.SystemEvents.PowerModeChanged += (_,e) => {
             if (e.Mode == Microsoft.Win32.PowerModes.Suspend) Dispatcher.Invoke(Dismiss);
         };
-        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(5) };
+        var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
         int ticks = 0;
         timer.Tick += async (_,_) => {
             if (prefs.Locked && IsVisible && (DateTime.UtcNow - activity).TotalMinutes >= 1) Dismiss();
-            if (++ticks % 6 == 0) await Refresh();
+            var due = SyncConfigured ? schedule.Poll(prefs.DownloadIntervalSeconds,prefs.BatchUploads,Environment.TickCount64)
+                                     : SyncDirection.None;
+            // Local retention and paste cache cleanup must still run with long download intervals.
+            if (++ticks % 30 == 0 || due != SyncDirection.None) await Refresh(due);
         };
         timer.Start();
         Dispatcher.InvokeAsync(async () => {
-            await Refresh();
+            await StartSync();
             if (!prefs.Welcomed) Open(true);
         });
     }
@@ -95,14 +109,15 @@ public sealed partial class Shelf : Window
 
     void MenuItems()
     {
-        tray.Text = "Impono · " + T(prefs.Enabled ? "recording" : "inactive");
+        spinner.SetTitle("Impono · " + T(prefs.Enabled ? "recording" : "inactive"));
         var menu = new Forms.ContextMenuStrip();
         menu.Items.Add(T("show"), null, (_,_) => Toggle());
         if (!prefs.Locked) menu.Items.Add(T(prefs.Enabled ? "pause" : "resume"), null, (_,_) => Pause());
+        if (SyncConfigured) menu.Items.Add(T("syncNow"), null, async (_,_) => await SyncNow());
         menu.Items.Add(T("settings"), null, (_,_) => Open(true));
         menu.Items.Add(T("quit"), null, (_,_) => Quit());
-        var previous = tray.ContextMenuStrip;
-        tray.ContextMenuStrip = menu;
+        var previous = trayMenu;
+        trayMenu = menu;
         if (previous != null) Dispatcher.InvokeAsync(previous.Dispose);
     }
 
@@ -120,14 +135,31 @@ public sealed partial class Shelf : Window
         exiting = true;
         Desktop.RemoveClipboardFormatListener(handle);
         Desktop.UnregisterHotKey(handle, registration);
-        tray.Dispose();
+        spinner.Dispose();
+        trayMenu?.Dispose();
         Application.Current.Shutdown();
     }
 
-    void Notify(string text) => tray.ShowBalloonTip(3500, "Impono", text, Forms.ToolTipIcon.Info);
+    void Notify(string text) => tray.Notify(text);
 
     nint Hook(nint hwnd, int message, nint wparam, nint lparam, ref bool handled)
     {
+        if (taskbarCreated != 0 && message == taskbarCreated) Dispatcher.InvokeAsync(spinner.Update);
+        if (message == TrayIcon.Callback)
+        {
+            handled = true;
+            switch (tray.Decode(wparam,lparam))
+            {
+                case TrayIcon.Click.History:
+                    Dispatcher.InvokeAsync(Toggle);
+                    break;
+                case TrayIcon.Click.Menu:
+                    Desktop.SetForegroundWindow(handle);
+                    trayMenu?.Show(Forms.Cursor.Position,Forms.ToolStripDropDownDirection.AboveRight);
+                    break;
+            }
+            return 0;
+        }
         if (message == 0x0312 && (int)wparam == registration) Dispatcher.InvokeAsync(Toggle);
         if (message == 0x031D && prefs.Enabled)
         {
@@ -136,15 +168,18 @@ public sealed partial class Shelf : Window
                 if (!prefs.Enabled || version == ignoreSequence || version != Desktop.GetClipboardSequenceNumber()) return;
                 try
                 {
-                    if (Desktop.Capture() is not Clip clip) return;
-                    await storage.WaitAsync();
-                    try
-                    {
-                        await Task.Run(() => local.Put(clip));
-                        clips.Insert(0,clip with { Items = [] });
-                    }
-                    finally { storage.Release(); }
-                    if (IsVisible && !preferences) ShowResults();
+                    if (Desktop.Capture(out var files) is not Clip clip) return;
+                    var includeFiles = SyncConfigured;
+                    var limit = prefs.SyncLimitMB;
+                    await SaveChange(async () => {
+                        clip = await Task.Run(() => {
+                            var saved = local.SnapshotFiles(clip,files,limit,includeFiles);
+                            local.Put(saved);
+                            return saved;
+                        });
+                        clips.Insert(0,Archive.Summary(clip));
+                        return includeFiles && Archive.Allowed(clip,limit);
+                    });
                 }
                 catch (Exception) { Notify(T("unavailable")); }
             });
@@ -152,44 +187,93 @@ public sealed partial class Shelf : Window
         return 0;
     }
 
-    async Task Refresh()
+    Task StartSync() => Refresh(schedule.Start(prefs.BatchUploads,Environment.TickCount64));
+    Task SyncNow() => Refresh(schedule.Manual(),showActivity: true);
+
+    // Refresh holds storage through the transfer. Keep the current animation
+    // alive until a waiting write either queues its upload or is ruled out.
+    async Task SaveChange(Func<Task<bool>> write)
     {
-        if (syncing) return;
+        bool instant = SyncConfigured && !prefs.BatchUploads;
+        if (instant) pendingWrites++;
+        Task upload = Task.CompletedTask;
+        try
+        {
+            await storage.WaitAsync();
+            bool send;
+            try { send = await write(); }
+            finally { storage.Release(); }
+            if (IsVisible && !preferences) ShowResults();
+            if (send) upload = RequestUpload();
+        }
+        finally
+        {
+            if (instant && --pendingWrites == 0 && !syncing) spinner.End();
+        }
+        await upload;
+    }
+
+    async Task RequestUpload()
+    {
+        if (!SyncConfigured || exiting) return;
+        var direction = schedule.Changed(prefs.BatchUploads);
+        if (direction != SyncDirection.None) await Refresh(direction,showActivity: true);
+    }
+
+    async Task Refresh(SyncDirection direction, bool showActivity = false)
+    {
+        if (exiting) return;
+        if (showActivity && SyncConfigured) spinner.Begin();
+        if (syncing) { queued |= direction; return; }
         syncing = true;
         await storage.WaitAsync();
         try
         {
+            await Task.Run(() => Preferences.CleanPastes());
             var folder = prefs.Folder;
             var server = prefs.ReadServer();
             var key = prefs.SyncKey;
             int days = prefs.Days;
-            if ((folder != null || server != null) && key != null)
+            int limit = prefs.SyncLimitMB;
+            if ((folder != null || server != null) && key != null && direction != SyncDirection.None)
             {
                 syncState = T("syncing");
+                void BeginTransfer() => Dispatcher.Invoke(() => { if (!exiting) spinner.Begin(); });
                 clips = await Task.Run(() => server != null
-                    ? server.Sync(local,Preferences.Unprotect(key),days)
-                    : local.Merge(new Archive(folder!,Preferences.Unprotect(key),false),days));
+                    ? server.Sync(local,Preferences.Unprotect(key),days,limit,BeginTransfer,direction)
+                    : local.Merge(new Archive(folder!,Preferences.Unprotect(key),false),days,limit,BeginTransfer,direction));
                 syncState = T("synced").Replace("%@",DateTime.Now.ToString("t",Locale));
             }
-            else clips = await Task.Run(() => local.Merge(null,days));
+            else clips = await Task.Run(() => local.Merge(null,days,direction: SyncDirection.None));
+            if (SyncConfigured && local.PendingRemovals) schedule.RetryUpload();
         }
         catch (Exception error) {
+            if (direction.HasFlag(SyncDirection.Upload)) schedule.RetryUpload();
             syncState = T(error is HostChangedException ? "hostChanged" : prefs.Server != null ? "serverError" : "invalidFile");
             try { clips = await Task.Run(() => local.Merge(null,prefs.Days)); }
             catch (Exception) { Notify(syncState); }
         }
-        finally { storage.Release(); syncing = false; }
+        finally
+        {
+            storage.Release();
+            syncing = false;
+            if (!queued.HasFlag(SyncDirection.Upload) && pendingWrites == 0) spinner.End();
+        }
         if (IsVisible && !preferences) ShowResults();
+        if (queued != SyncDirection.None)
+        {
+            var next = queued;
+            queued = SyncDirection.None;
+            await Refresh(next);
+        }
     }
 
-    async Task Delete(IEnumerable<Guid> ids)
+    Task Delete(IEnumerable<Guid> ids) => SaveChange(() =>
     {
-        await storage.WaitAsync();
-        try { foreach (var id in ids.ToArray()) { local.Remove(id); clips.RemoveAll(c => c.Id == id); } }
+        try { foreach (var id in ids.ToArray()) { local.Remove(id); Preferences.CleanPastes(id); clips.RemoveAll(c => c.Id == id); } }
         catch (Exception) { Notify(T("invalidFile")); }
-        finally { storage.Release(); }
-        if (IsVisible && !preferences) ShowResults();
-    }
+        return Task.FromResult(true);
+    });
 
     async Task<bool> Verify()
     {
@@ -241,12 +325,23 @@ public sealed partial class Shelf : Window
         selected = 0;
     }
 
+    bool preparingPaste;
     async void Paste(bool plain)
     {
-        if (selected < 0 || selected >= visible.Count || preferences || !IsVisible) return;
+        if (preparingPaste || selected < 0 || selected >= visible.Count || preferences || !IsVisible) return;
         var previous = target;
-        try { Desktop.Write(local.Load(visible[selected].Id), plain); }
+        var id = visible[selected].Id;
+        var before = Desktop.GetClipboardSequenceNumber();
+        preparingPaste = true;
+        try
+        {
+            var item = await Task.Run(() => local.PreparePaste(id,Preferences.PasteCache));
+            if (!IsVisible || preferences || previous != target || selected < 0 || selected >= visible.Count ||
+                visible[selected].Id != id || before != Desktop.GetClipboardSequenceNumber()) return;
+            Desktop.Write(item, plain);
+        }
         catch (Exception) { Notify(T("unavailable")); return; }
+        finally { preparingPaste = false; }
         ignoreSequence = Desktop.GetClipboardSequenceNumber();
         var version = ignoreSequence;
         Dismiss();

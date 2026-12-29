@@ -107,6 +107,12 @@
 "join" = "Anslut till befintlig";
 "reuseKey" = "Använd sparad synkroniseringsnyckel från Nyckelring";
 "enterKey" = "Nyckel från din andra enhet";
+"downloadInterval" = "Hämtningsintervall (sekunder)";
+"uploads" = "Uppladdning";
+"instant" = "Direkt";
+"batchUploads" = "Var 30:e sekund";
+"syncLimit" = "Synkronisera inget som är större än";
+"syncLimitInfo" = "0 MB betyder obegränsat. Filinnehållet ingår. Filer som kopieras tillsammans räknas som ett objekt.";
 "syncInfo" = "Hela historiken, inklusive bilder och appnamn, synkroniseras som krypterade filer. Raderingar och den kortaste lagringstiden gäller alla anslutna enheter.";
 "choose" = "Välj mapp och aktivera synkronisering…";
 "enableSync" = "Aktivera synkronisering";
@@ -130,6 +136,7 @@
 "unprotect" = "Stäng av historikskyddet";
 "noKey" = "Nyckel saknas. Koppla från och gör om inställningarna.";
 "syncing" = "Synkroniserar…";
+"receivedViaSync" = "Mottaget via synkronisering";
 "synced" = "Senast synkroniserad %@";
 
 "keychain" = "Kunde inte komma åt Nyckelring (%@).";

@@ -153,6 +153,11 @@ final class ServerTests: XCTestCase {
                     try await profile.testConnection(joiningWith: Keys.random())
                     XCTFail("Connection test accepted a wrong key")
                 } catch StorageError.wrongKey {}
+                let input = root.appendingPathComponent("Mac file.bin")
+                try Data(repeating: 81, count: 4_194_309).write(to: input)
+                _ = try await vault.insert(Clip(source: "Finder", kind: .file, text: input.path,
+                    items: [["public.file-url": Data(input.absoluteString.utf8)]]), files: [input])
+                try FileManager.default.removeItem(at: input)
                 for text in ["Swift 🌱", "Delete me"] {
                     _ = try await vault.insert(Clip(source: "Swift", kind: .text, text: text,
                                                    items: [["public.utf8-plain-text": Data(text.utf8),
@@ -192,14 +197,29 @@ final class ServerTests: XCTestCase {
                     XCTFail("Wrong key accepted")
                 } catch StorageError.wrongKey {}
             }
-            let result = try await profile.sync(vault: vault, key: secret, days: 30)
-            XCTAssertEqual(Set(result.rows.map(\.text)), ["Swift 🌱", phase == "create" ? "Delete me" : "Windows ✓"])
+            let transfer = expectation(description: "\(service) \(phase) started")
+            if phase == "create" {
+                _ = try await profile.sync(vault: vault, key: secret, days: 30, direction: .download) {
+                    XCTFail("A download check must not upload queued clips")
+                }
+            }
+            let result = try await profile.sync(vault: vault, key: secret, days: 30,
+                                                direction: phase == "create" ? .upload : .download) { transfer.fulfill() }
+            await fulfillment(of: [transfer], timeout: 1)
+            _ = try await profile.sync(vault: vault, key: secret, days: 30) { XCTFail("Idle server poll") }
+            XCTAssertEqual(Set(result.rows.map(\.text)), phase == "create" ?
+                           ["Swift 🌱", "Delete me", "Mac file.bin"] : ["Swift 🌱", "Windows ✓", "PC file.bin"])
             if phase != "create" {
+                let file = try XCTUnwrap(result.rows.first { $0.kind == .file })
+                let pasted = try await vault.forPaste(file.id)
+                let url = try XCTUnwrap(URL(dataRepresentation: XCTUnwrap(pasted.items.first?["public.file-url"]), relativeTo: nil))
+                XCTAssertEqual(try Data(contentsOf: url), Data(repeating: 67, count: 4_194_310))
                 let windows = try XCTUnwrap(result.rows.first { $0.text == "Windows ✓" })
                 let payload = try await vault.fetch(windows.id)
                 XCTAssertEqual(payload.items.first?["public.rtf"], Data(repeating: 66, count: 131073))
                 let id = try XCTUnwrap(result.rows.first { $0.text == "Swift 🌱" }?.id)
-                _ = try await vault.delete([id])
+                _ = try await vault.delete([id,file.id])
+                XCTAssertFalse(FileManager.default.fileExists(atPath: url.path))
                 let after = try await profile.sync(vault: vault, key: secret, days: 30)
                 XCTAssertEqual(after.rows.map(\.text), ["Windows ✓"])
             }

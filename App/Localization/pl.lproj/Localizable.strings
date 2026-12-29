@@ -107,6 +107,12 @@
 "join" = "Użyj istniejącej";
 "reuseKey" = "Użyj klucza synchronizacji zapisanego w pęku kluczy";
 "enterKey" = "Klucz z drugiego urządzenia";
+"downloadInterval" = "Odstęp między pobraniami (sekundy)";
+"uploads" = "Wysyłanie";
+"instant" = "Natychmiast";
+"batchUploads" = "Co 30 sekund";
+"syncLimit" = "Nie synchronizuj elementów większych niż";
+"syncLimitInfo" = "0 MB oznacza brak limitu. Uwzględniana jest zawartość plików. Pliki skopiowane razem liczą się jako jeden element.";
 "syncInfo" = "Cała historia z obrazami i nazwami aplikacji jest udostępniana w zaszyfrowanych plikach. Usuwanie i najkrótszy okres przechowywania dotyczą wszystkich połączonych urządzeń.";
 "choose" = "Wybierz folder i włącz synchronizację…";
 "enableSync" = "Włącz synchronizację";
@@ -130,6 +136,7 @@
 "unprotect" = "Wyłącz ochronę historii";
 "noKey" = "Brak klucza. Odłącz i skonfiguruj ponownie.";
 "syncing" = "Synchronizacja…";
+"receivedViaSync" = "Odebrano przez synchronizację";
 "synced" = "Ostatnia synchronizacja %@";
 
 "keychain" = "Błąd dostępu do pęku kluczy (%@).";

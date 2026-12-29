@@ -10,7 +10,7 @@ namespace Impono;
 
 public sealed partial class Shelf
 {
-    StackPanel ServerSetup(string service, CheckBox join, PasswordBox input, StackPanel settings)
+    StackPanel ServerSetup(string service, CheckBox join, PasswordBox input, Control settings)
     {
         var fields = new StackPanel();
         TextBox Field(string key, string value = "")
@@ -103,9 +103,10 @@ public sealed partial class Shelf
                 prefs.Server = protectedProfile;
                 prefs.SyncKey = protectedKey;
                 prefs.Save();
+                MenuItems();
                 password.Clear();
                 input.Clear();
-                await Refresh();
+                await StartSync();
                 if (IsVisible && preferences) Layout(true);
             }
             catch (Exception e)

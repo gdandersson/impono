@@ -107,6 +107,12 @@
 "join" = "Vorhandenen nutzen";
 "reuseKey" = "Gespeicherten Synchronisierungsschlüssel aus dem Schlüsselbund verwenden";
 "enterKey" = "Schlüssel vom anderen Gerät";
+"downloadInterval" = "Downloadintervall (Sekunden)";
+"uploads" = "Uploads";
+"instant" = "Sofort";
+"batchUploads" = "Alle 30 Sekunden";
+"syncLimit" = "Nichts synchronisieren, was größer ist als";
+"syncLimitInfo" = "0 MB bedeutet unbegrenzt. Dateiinhalte werden einbezogen. Zusammen kopierte Dateien zählen als ein Eintrag.";
 "syncInfo" = "Der gesamte Verlauf mit Bildern und App-Namen wird verschlüsselt geteilt. Löschungen und die kürzeste Aufbewahrungsfrist gelten für alle verbundenen Geräte.";
 "choose" = "Ordner wählen und Synchronisierung aktivieren…";
 "enableSync" = "Synchronisierung aktivieren";
@@ -130,6 +136,7 @@
 "unprotect" = "Schutz des Verlaufs deaktivieren";
 "noKey" = "Schlüssel fehlt. Trenne die Verbindung und richte sie erneut ein.";
 "syncing" = "Synchronisierung läuft…";
+"receivedViaSync" = "Durch Synchronisierung empfangen";
 "synced" = "Zuletzt synchronisiert um %@";
 
 "keychain" = "Schlüsselbundzugriff fehlgeschlagen (%@).";

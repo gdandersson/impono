@@ -42,6 +42,39 @@ class ReleaseTests(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 r.numeric(version)
 
+    def test_windows_download_and_manifest(self):
+        names = r.filenames("1.06")
+        self.assertEqual(names, ["Impono-1.06-macOS-universal.zip", "Impono-1.06-Windows-x64.exe",
+                                 "Impono-1.06-iOS-Simulator-arm64-preview.zip"])
+        for name in names:
+            (self.root / name).write_bytes(name.encode())
+        r.checksums(self.root, "1.06")
+        manifest = (self.root / "SHA256SUMS.txt").read_text()
+        self.assertIn(f"{r.sha(self.root / names[1])}  {names[1]}\n", manifest)
+        notes = r.notes("1.06", 18, "- Updated")
+        windows = next(line for line in notes.splitlines() if names[1] in line)
+        self.assertNotIn("preview", windows.lower())
+        self.assertNotIn("three ZIP", notes)
+
+    def test_windows_requires_single_x64_bundle_with_matching_versions(self):
+        exe = self.root / "Impono.exe"
+        header = b"MZ" + bytes(58) + (64).to_bytes(4, "little") + b"PE\0\0\x64\x86"
+        versions = "1.6.0.18\x001.06\x00".encode("utf-16le")
+        bundle = b"Impono.dll Sync.dll System.Private.CoreLib.dll PresentationFramework.dll wpfgfx_cor3.dll"
+        exe.write_bytes(header + versions + bundle)
+        self.assertEqual(r.verify_windows(self.root, "1.06", 18), exe)
+        with self.assertRaisesRegex(RuntimeError, "version"):
+            r.verify_windows(self.root, "1.06", 17)
+        exe.write_bytes(header + versions)
+        with self.assertRaisesRegex(RuntimeError, "bundle"):
+            r.verify_windows(self.root, "1.06", 18)
+        exe.write_bytes(header[:-2] + b"\x4c\x01" + versions + bundle)
+        with self.assertRaisesRegex(RuntimeError, "x64"):
+            r.verify_windows(self.root, "1.06", 18)
+        (self.root / "Sync.pdb").touch()
+        with self.assertRaisesRegex(RuntimeError, "only"):
+            r.verify_windows(self.root, "1.06", 18)
+
     @patch.object(r, "run")
     def test_interrupted_apple_wait_reuses_submission(self, run):
         run.side_effect = ['{"id":"abc"}', KeyboardInterrupt(), '{"status":"Accepted"}']

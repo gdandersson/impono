@@ -9,6 +9,7 @@ from pathlib import Path
 import plistlib
 import re
 import shutil
+import struct
 import subprocess
 import sys
 import tempfile
@@ -146,12 +147,13 @@ def verify_mac(app, version, build, notarized):
         run("spctl", "--assess", "--type", "execute", "--verbose=4", app)
 
 
-def windows_licenses(source, out):
+def windows_licenses(source, runtime, out):
+    out.mkdir()
     assets = json.loads((source / "Windows/Client/obj/project.assets.json").read_text())
     packages = Path(os.environ["NUGET_PACKAGES"])
     paths = {key.split("/")[0].lower(): packages / entry["path"]
              for key, entry in assets["libraries"].items() if entry["type"] == "package"}
-    config = json.loads((out / "Impono.runtimeconfig.json").read_text())
+    config = json.loads((runtime / "Impono.runtimeconfig.json").read_text())
     for item in config["runtimeOptions"]["includedFrameworks"]:
         name = item["name"].lower()
         paths[name] = packages / (name + ".runtime.win-x64") / item["version"]
@@ -172,12 +174,43 @@ def windows_licenses(source, out):
 
 
 def filenames(version):
-    return [f"Impono-{version}-{platform}.zip" for platform in
-            ("macOS-universal", "Windows-x64-preview", "iOS-Simulator-arm64-preview")]
+    return [f"Impono-{version}-macOS-universal.zip", f"Impono-{version}-Windows-x64.exe",
+            f"Impono-{version}-iOS-Simulator-arm64-preview.zip"]
+
+
+def verify_windows(folder, version, build):
+    exe = folder / "Impono.exe"
+    require(list(folder.iterdir()) == [exe] and exe.is_file(), "Expected only Impono.exe.")
+    data = exe.read_bytes()
+    require(len(data) >= 64 and data[:2] == b"MZ", "Missing Windows executable header.")
+    pe = struct.unpack_from("<I", data, 60)[0]
+    require(data[pe:pe+6] == b"PE\x00\x00\x64\x86", "Expected an x64 Windows executable.")
+    file_version = ".".join(map(str, (*numeric(version), build)))
+    require((file_version + "\0").encode("utf-16le") in data, "Windows file version mismatch.")
+    require((version + "\0").encode("utf-16le") in data, "Windows product version mismatch.")
+    for entry in (b"Impono.dll", b"Sync.dll", b"System.Private.CoreLib.dll",
+                  b"PresentationFramework.dll", b"wpfgfx_cor3.dll"):
+        require(entry in data, f"Missing Windows bundle entry {entry!r}.")
+    return exe
+
+
+def build_windows(source, work, target, version, build):
+    print("Building the standalone Windows x64 executable…")
+    args = ["Windows/Client", "-c", "Release", "-r", "win-x64", "--self-contained", "true",
+            "-p:DebugType=None", "-p:DebugSymbols=false"]
+    # Resolve the exact runtime versions before embedding their notices in the app.
+    runtime = work / "runtime"
+    run("dotnet", "build", *args, "-o", runtime, cwd=source)
+    licenses = work / "licenses"
+    windows_licenses(source, runtime, licenses)
+    out = work / "Windows"
+    run("dotnet", "publish", *args, "-p:PublishProfile=Standalone",
+        f"-p:ImponoLicenses={licenses}", "-o", out, cwd=source)
+    shutil.copyfile(verify_windows(out, version, build), target)
 
 
 def build_all(source, work, output, version, build):
-    mac_zip, win_zip, ios_zip = [output / n for n in filenames(version)]
+    mac_zip, win_exe, ios_zip = [output / n for n in filenames(version)]
     phone = simulator()
     if not PYTHON.exists():
         run(sys.executable, "-m", "venv", CACHE / "server-test")
@@ -202,17 +235,7 @@ def build_all(source, work, output, version, build):
     shutil.copy(source / "LICENSE", stage / "LICENSE.txt")
     run("ditto", "-c", "-k", "--norsrc", stage, ios_zip)
 
-    print("Building the self-contained Windows preview…")
-    out = work / "Windows/Impono"
-    run("dotnet", "publish", "Windows/Client", "-c", "Release", "-r", "win-x64",
-        "--self-contained", "true", "-p:DebugType=None", "-p:DebugSymbols=false", "-o", out, cwd=source)
-    require((out / "Impono.exe").exists() and not list(out.rglob("*.pdb")), "Check Windows binaries.")
-    dependencies = json.loads((out / "Impono.deps.json").read_text())
-    win_version = ".".join(map(str, numeric(version)))
-    require(f"Impono/{win_version}" in dependencies["libraries"], "Windows version mismatch.")
-    windows_licenses(source, out)
-    shutil.copy(source / "LICENSE", out / "LICENSE.txt")
-    run("zip", "-qrX", win_zip, "Impono", cwd=out.parent)
+    build_windows(source, work, win_exe, version, build)
 
     print("Building and signing the universal macOS app…")
     run("xcodebuild", "-quiet", "-project", PROJECTS[0], "-scheme", "Impono", "-xcconfig",
@@ -228,7 +251,7 @@ def build_all(source, work, output, version, build):
     run("ditto", "-c", "-k", "--norsrc", "--keepParent", folder, mac_zip)
     run("ditto", "-x", "-k", mac_zip, work / "verify")
     verify_mac(work / "verify/Impono/Impono.app", version, build, False)
-    for archive in (mac_zip, ios_zip, win_zip):
+    for archive in (mac_zip, ios_zip):
         with zipfile.ZipFile(archive) as z:
             require(z.testzip() is None, f"Damaged ZIP {archive.name}")
 
@@ -244,9 +267,9 @@ def notes(version, build, changes):
 ## Downloads
 
 - `{mac}` — macOS 14 or later, Apple silicon and Intel. Signed with Developer ID and notarized by Apple. Extract and move Impono to Applications.
-- `{win}` — unsigned, self-contained Windows 11 22H2+ x64 preview. Extract the entire folder and run Impono.exe.
+- `{win}` — standalone app for Windows 11 22H2 or later on x64. Save and run the EXE directly. It includes .NET and is unsigned.
 - `{ios}` — Xcode’s iOS Simulator on Apple silicon only.
-- `SHA256SUMS.txt` — SHA-256 checksums for all three ZIP files.
+- `SHA256SUMS.txt` — SHA-256 checksums for all three downloads.
 
 See the [setup guide](https://github.com/{REPO}/blob/v{version}/README.md) for installation, permissions and sync.
 """

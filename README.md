@@ -1,6 +1,6 @@
 # Impono - multi platform clipboard manager with history & sync
 
-Impono keeps searchable, encrypted clipboard history. The macOS 14+ version is the primary app. Preview clients for iPhone, iPad and Windows share the same sync folder format. See [running the preview clients](#preview-clients) for platform differences and build instructions.
+Impono keeps searchable, encrypted clipboard history. The macOS 14+ and Windows apps share the same sync folder format with the iPhone and iPad preview. See [Windows and iOS](#windows-and-ios) for setup and build instructions.
 
 For macOS, open `Impono.xcodeproj` in Xcode 16 or newer and run the Impono scheme. Debug and Release have separate bundle identifiers, preferences and local stores. Use a stable development signing identity for repeatable Keychain access, login item registration and macOS permission testing.
 
@@ -106,9 +106,9 @@ Keep a safe copy of the sync key. Disconnect stops future transfers and leaves e
 
 Deletion wins over stale replicas and the shortest connected retention period applies to shared records. Small authenticated deletion markers remain to prevent reimport. To remove the entire remote store, disconnect every device and remove the Impono History folder from the provider. Provider backups and trash may persist.
 
-## Preview clients
+## Windows and iOS
 
-### iPhone and iPad
+### iPhone and iPad preview
 
 Open `iOS/ImponoMobile.xcodeproj` and select the Impono scheme with an iOS 17+ simulator. Use **Product → Run** for the app and **Product → Test** for the isolated pasteboard and encrypted merge tests. For hardware, select a signing team and a unique bundle identifier.
 
@@ -116,15 +116,15 @@ Use **Save from clipboard** to import a copy. The play button optionally watches
 
 ### Windows
 
-Use Windows 11 22H2 or newer on x64. Extract the entire preview ZIP and run `Impono.exe`. Enable recording in Settings. Left-click the tray icon or press **Ctrl+Shift+V** to open history. Right-click for the menu. Use Enter to paste or Shift+Enter for plain text. Windows Hello protects the interface when enabled. The local encryption key and sync key are protected by Windows DPAPI for the current user. [Clipboard exclusion markers](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats) and known password manager sources are skipped. The preview conservatively skips clipboard data carrying either Windows history or cloud policy marker.
+Use Windows 11 22H2 or newer on x64. Download the standalone Windows EXE from the [latest release](https://github.com/gdandersson/impono/releases/latest), save it in a permanent folder and run it. The EXE includes .NET and is unsigned. When updating, quit Impono first. If you change the executable name or location, turn Start on login off and on again to update the path. Enable recording in Settings. Left-click the tray icon or press **Ctrl+Shift+V** to open history. Right-click for the menu. Use Enter to paste or Shift+Enter for plain text. Windows Hello protects the interface when enabled. The local encryption key and sync key are protected by Windows DPAPI for the current user. [Clipboard exclusion markers](https://learn.microsoft.com/en-us/windows/win32/dataxchg/clipboard-formats) and known password manager sources are skipped. Impono skips clipboard data carrying either Windows history or cloud policy marker.
 
 With .NET 10 SDK installed, build the self-contained Windows client from the repository root.
 
 ```sh
-dotnet publish Windows/Client -c Release -r win-x64 --self-contained true -p:DebugType=None -p:DebugSymbols=false -o .build/Windows/Impono
+dotnet publish Windows/Client -c Release -r win-x64 --self-contained true -p:PublishProfile=Standalone -p:DebugType=None -p:DebugSymbols=false -o .build/Windows/Impono
 ```
 
-The Windows preview has been cross-compiled. Its desktop interactions still need a Windows test, especially focus restoration, Windows Hello, startup, multiple displays and paste into elevated apps. Windows link cards load page titles on request. File paths and rich formats can be platform-specific.
+The Windows app is cross-compiled. Its desktop interactions still need a Windows test, especially focus restoration, Windows Hello, startup, multiple displays and paste into elevated apps. Windows link cards load page titles on request. File paths and rich formats can be platform-specific.
 
 ### Sync compatibility checks
 
@@ -155,7 +155,7 @@ Run `./release --dry-run 1.02` to check credentials, run tests, sign and verify 
 
 ### Verification and recovery
 
-The command tests a snapshot of the current commit, including Swift Debug and Release, Windows interoperability, local FTP/SFTP and iOS Simulator tests. It packages an unsigned Windows x64 preview, an Apple silicon iOS Simulator preview and a universal Developer ID Mac app. It waits for Apple to accept the Mac app, staples the ticket, repackages it and checks the extracted app with Gatekeeper. The ZIPs and `SHA256SUMS.txt` go into `dist/v<version>/`.
+The command tests a snapshot of the current commit, including Swift Debug and Release, Windows interoperability, local FTP/SFTP and iOS Simulator tests. It packages a standalone unsigned Windows x64 EXE, an Apple silicon iOS Simulator preview and a universal Developer ID Mac app. It waits for Apple to accept the Mac app, staples the ticket, repackages it and checks the extracted app with Gatekeeper. The EXE, both ZIPs and `SHA256SUMS.txt` go into `dist/v<version>/`.
 
 The command pushes the branch and tag atomically, uploads the four files to a GitHub draft, compares their sizes and SHA-256 digests, then publishes and checks the public release. This workflow does not submit to the App Store.
 
